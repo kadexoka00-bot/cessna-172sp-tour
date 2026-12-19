@@ -503,9 +503,9 @@
     <div class="card">
       <span class="badge">Part 1B • Primary Control • Aileron</span>
       <h1>Aileron & Gerakan Roll</h1>
-      <p class="subtitle">Aileron kiri & kanan disorot kuning di ujung sayap. Uji defleksi & gerak <b>roll</b> pesawat 3D.</p>
+      <p class="subtitle">Garis merah = <b>Longitudinal axis</b>. Aileron kiri & kanan disorot kuning di ujung sayap.</p>
       <div class="viewer-host" data-stage="aileron">
-        <span class="viewer-hint">Highlight: L/R Aileron</span>
+        <span class="viewer-hint">Axis: Longitudinal</span>
       </div>
       <div class="control-actions">
         <button class="btn-control" id="btn-roll-left" onclick="triggerManeuver('roll-left', this)">ROLL TO THE LEFT</button>
@@ -550,9 +550,9 @@
     <div class="card">
       <span class="badge">Part 3B • Primary Control • Elevator</span>
       <h1>Elevator & Gerakan Pitch</h1>
-      <p class="subtitle">Elevator disorot kuning di ekor horizontal. Uji defleksi & gerak <b>pitch</b> pesawat 3D.</p>
+      <p class="subtitle">Garis merah = <b>Lateral axis</b>. Elevator disorot kuning di ekor horizontal.</p>
       <div class="viewer-host" data-stage="elevator">
-        <span class="viewer-hint">Highlight: Elevator</span>
+        <span class="viewer-hint">Axis: Lateral</span>
       </div>
       <div class="control-actions">
         <button class="btn-control" id="btn-pitch-up" onclick="triggerManeuver('pitch-up', this)">PITCH UP (NOSE UP)</button>
@@ -571,9 +571,9 @@
     <div class="card">
       <span class="badge">Part 3C • Primary Control • Rudder</span>
       <h1>Rudder & Gerakan Yaw</h1>
-      <p class="subtitle">Rudder disorot kuning di sirip vertikal. Uji defleksi & gerak <b>yaw</b> pesawat 3D.</p>
+      <p class="subtitle">Garis merah = <b>Vertical axis</b>. Rudder disorot kuning di sirip vertikal.</p>
       <div class="viewer-host" data-stage="rudder">
-        <span class="viewer-hint">Highlight: Rudder</span>
+        <span class="viewer-hint">Axis: Vertical</span>
       </div>
       <div class="control-actions">
         <button class="btn-control" id="btn-yaw-left" onclick="triggerManeuver('yaw-left', this)">YAW TO THE LEFT</button>
@@ -999,11 +999,30 @@
       propGroup.add(spinner, blade);
       root.add(propGroup);
 
+      // === GARIS AXIS MERAH (Longitudinal, Lateral, Vertical) ===
+      const axisMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+      const longAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 9.0, 12).rotateZ(Math.PI / 2), axisMat);
+      longAxis.position.set(0.3, 0.15, 0);
+      longAxis.visible = false;
+      root.add(longAxis);
+
+      const latAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 11.6, 12).rotateX(Math.PI / 2), axisMat);
+      latAxis.position.set(0.3, 0.15, 0);
+      latAxis.visible = false;
+      root.add(latAxis);
+
+      const vertAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 5.2, 12), axisMat);
+      vertAxis.position.set(0.3, 0.2, 0);
+      vertAxis.visible = false;
+      root.add(vertAxis);
+
       return {
         root, propGroup,
         parts: { fuselageGroup, cargoGroup, powerplantGroup, wingGroup, empennageGroup, gearGroup },
         surfaces: { aileronLeftMesh, aileronRightMesh, elevatorMesh, rudderMesh },
         pivots: { aileronLeftPivot, aileronRightPivot, elevatorPivot, rudderPivot },
+        axes: { longAxis, latAxis, vertAxis },
         materials: { whiteMat, blueMat, darkMat, surfaceMat, highlightMat }
       };
     }
@@ -1037,6 +1056,10 @@
       else if (stage === 'powerplant') model.parts.powerplantGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
       else if (stage === 'propeller') model.propGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
       else if (stage === 'special') model.parts.wingGroup.traverse(m => { if (m.isMesh) m.material = blueMat; });
+
+      model.axes.longAxis.visible = (stage === 'aileron');
+      model.axes.latAxis.visible  = (stage === 'elevator');
+      model.axes.vertAxis.visible = (stage === 'rudder');
     }
 
     // === 1 SHARED WEBGL RENDERER UNTUK SEMUA LAYAR EKSTERIOR (AMAN DI HP) ===
@@ -1311,17 +1334,17 @@
           const pulse = Math.sin(Math.min(1, (activeManeuver.until - now) / 2400) * Math.PI);
 
           if (activeStage === 'aileron') {
-  if (activeManeuver.mode === 'roll-left') {
-    targetRoll = -0.72 * pulse;
-    aileronLDef =  0.65 * pulse; // left aileron UP (ubah dari -0.65 ke 0.65)
-    aileronRDef = -0.65 * pulse; // right aileron DOWN (ubah dari 0.65 ke -0.65)
-  }
-  if (activeManeuver.mode === 'roll-right') {
-    targetRoll =  0.72 * pulse;
-    aileronLDef = -0.65 * pulse; // left aileron DOWN (ubah dari 0.65 ke -0.65)
-    aileronRDef =  0.65 * pulse; // right aileron UP (ubah dari -0.65 ke 0.65)
-  }
-}
+            if (activeManeuver.mode === 'roll-left') {
+              targetRoll = -0.72 * pulse;
+              aileronLDef =  0.65 * pulse; // left aileron UP
+              aileronRDef = -0.65 * pulse; // right aileron DOWN
+            }
+            if (activeManeuver.mode === 'roll-right') {
+              targetRoll =  0.72 * pulse;
+              aileronLDef = -0.65 * pulse; // left aileron DOWN
+              aileronRDef =  0.65 * pulse; // right aileron UP
+            }
+          }
           if (activeStage === 'elevator') {
             if (activeManeuver.mode === 'pitch-up') {
               targetPitch =  0.42 * pulse;

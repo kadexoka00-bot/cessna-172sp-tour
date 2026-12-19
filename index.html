@@ -1313,13 +1313,13 @@
           if (activeStage === 'aileron') {
             if (activeManeuver.mode === 'roll-left') {
               targetRoll = -0.72 * pulse;
-              aileronLDef =  0.65 * pulse; // left aileron UP
-              aileronRDef = -0.65 * pulse; // right aileron DOWN
+              aileronLDef = -0.65 * pulse; // left aileron UP
+              aileronRDef =  0.65 * pulse; // right aileron DOWN
             }
             if (activeManeuver.mode === 'roll-right') {
               targetRoll =  0.72 * pulse;
-              aileronLDef = -0.65 * pulse; // left aileron DOWN
-              aileronRDef =  0.65 * pulse; // right aileron UP
+              aileronLDef =  0.65 * pulse; // left aileron DOWN
+              aileronRDef = -0.65 * pulse; // right aileron UP
             }
           }
           if (activeStage === 'elevator') {

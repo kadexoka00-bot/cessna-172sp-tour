@@ -141,7 +141,10 @@
       position: relative;
       overflow: hidden;
       touch-action: none;
+      cursor: grab;
     }
+
+    .viewer-host:active { cursor: grabbing; }
 
     .control-actions {
       display: grid;
@@ -858,8 +861,6 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-    const hosts = Array.from(document.querySelectorAll('.viewer-host'));
-    const scenes = [];
     const activeManeuver = { mode: null, until: 0 };
 
     window.setAircraftManeuver = function(mode, durationMs = 2400) {
@@ -1038,43 +1039,72 @@
       else if (stage === 'special') model.parts.wingGroup.traverse(m => { if (m.isMesh) m.material = blueMat; });
     }
 
-    hosts.forEach(host => {
-      const stage = host.dataset.stage;
-      const scene = new THREE.Scene();
-      const w = host.clientWidth || 360;
-      const h = host.clientHeight || 230;
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      const preset = cameraPresets[stage] || cameraPresets.home;
-      camera.position.set(...preset.pos);
-      camera.lookAt(...preset.target);
+    // === 1 SHARED WEBGL RENDERER UNTUK SEMUA LAYAR EKSTERIOR (AMAN DI HP) ===
+    const exteriorCanvas = document.createElement('canvas');
+    exteriorCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
+    const extRenderer = new THREE.WebGLRenderer({ canvas: exteriorCanvas, antialias: true, alpha: true });
+    extRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      host.appendChild(renderer.domElement);
+    const extScene = new THREE.Scene();
+    extScene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    const extDirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    extDirLight.position.set(6, 10, 8);
+    extScene.add(extDirLight);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-      dirLight.position.set(6, 10, 8);
-      scene.add(dirLight);
+    const extCamera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 100);
+    const aircraft = createCessna3D();
+    aircraft.root.rotation.order = 'YXZ';
+    extScene.add(aircraft.root);
 
-      const aircraft = createCessna3D();
-      aircraft.root.rotation.order = 'YXZ';
-      applyHighlight(aircraft, stage);
-      scene.add(aircraft.root);
+    let activeHost = null;
+    let activeStage = 'home';
+    let rotY = 0.35, rotX = 0, isDragging = false, prevX = 0, prevY = 0;
 
-      let isDragging = false, prevX = 0, prevY = 0, rotY = 0.35, rotX = 0;
-      renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
-      window.addEventListener('pointermove', e => {
-        if (!isDragging) return;
-        rotY += (e.clientX - prevX) * 0.012;
-        rotX = Math.max(-0.5, Math.min(0.6, rotX + (e.clientY - prevY) * 0.009));
-        prevX = e.clientX; prevY = e.clientY;
-      });
-      window.addEventListener('pointerup', () => { isDragging = false; });
+    function attachExteriorToActiveScreen() {
+      const activeScreen = document.querySelector('.screen.active');
+      const host = activeScreen ? activeScreen.querySelector('.viewer-host') : null;
+      if (!host) {
+        activeHost = null;
+        return;
+      }
+      activeHost = host;
+      activeStage = host.dataset.stage || 'home';
+      applyHighlight(aircraft, activeStage);
 
-      scenes.push({ host, stage, scene, camera, renderer, aircraft, getRot: () => ({ rotX, rotY, isDragging }) });
+      const preset = cameraPresets[activeStage] || cameraPresets.home;
+      extCamera.position.set(...preset.pos);
+      extCamera.lookAt(...preset.target);
+
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      extCamera.aspect = w / h;
+      extCamera.updateProjectionMatrix();
+      extRenderer.setSize(w, h, false);
+
+      if (exteriorCanvas.parentElement !== host) {
+        host.appendChild(exteriorCanvas);
+      }
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const host = e.target.closest('.viewer-host');
+      if (!host || host !== activeHost) return;
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
     });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      rotY += (e.clientX - prevX) * 0.012;
+      rotX = Math.max(-0.5, Math.min(0.6, rotX + (e.clientY - prevY) * 0.009));
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('screenchange', attachExteriorToActiveScreen);
+    attachExteriorToActiveScreen();
 
     // === 3D COCKPIT CESSNA 172S GARMIN G1000 ===
     const cpHost = document.getElementById('cockpit-3d-host');
@@ -1086,7 +1116,7 @@
 
     const cpRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     cpRenderer.setSize(cpHost.clientWidth || 500, 315);
-    cpRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    cpRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     cpHost.appendChild(cpRenderer.domElement);
 
     cpScene.add(new THREE.AmbientLight(0xffffff, 1.45));
@@ -1247,12 +1277,13 @@
     });
 
     window.addEventListener('resize', () => {
-      scenes.forEach(({ host, camera, renderer }) => {
-        const w = host.clientWidth || 360; const h = host.clientHeight || 230;
-        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-      });
-      const cw = cpHost.clientWidth || 500;
-      cpCamera.aspect = cw / 315; cpCamera.updateProjectionMatrix(); cpRenderer.setSize(cw, 315);
+      attachExteriorToActiveScreen();
+      if (cpHost.offsetParent) {
+        const cw = cpHost.clientWidth || 500;
+        cpCamera.aspect = cw / 315;
+        cpCamera.updateProjectionMatrix();
+        cpRenderer.setSize(cw, 315);
+      }
     });
 
     const clock = new THREE.Clock();
@@ -1263,38 +1294,35 @@
       const maneuverActive = activeManeuver.mode && now < activeManeuver.until;
       if (!maneuverActive) activeManeuver.mode = null;
 
-      scenes.forEach(({ host, stage, scene, camera, renderer, aircraft, getRot }) => {
-        if (!host.offsetParent) return;
-        const { rotX, rotY, isDragging } = getRot();
+      if (activeHost && activeHost.offsetParent) {
         aircraft.propGroup.rotation.x += 0.45;
         aircraft.root.position.y = Math.sin(t * 2.2) * 0.08;
 
-        aircraft.root.rotation.order = 'YXZ';
         let targetRoll = 0;
         let targetPitch = 0;
         let targetYaw = isDragging ? rotY : rotY + Math.sin(t * 0.6) * 0.18;
 
-        let aileronLDef = 0; // + = naik, - = turun (rotasi Z)
+        let aileronLDef = 0;
         let aileronRDef = 0;
-        let elevatorDef = 0;  // + = naik, - = turun (rotasi Z)
-        let rudderDef = 0;    // + = kiri, - = kanan (rotasi Y)
+        let elevatorDef = 0;
+        let rudderDef = 0;
 
-        if (maneuverActive && (stage === 'aileron' || stage === 'elevator' || stage === 'rudder')) {
+        if (maneuverActive && (activeStage === 'aileron' || activeStage === 'elevator' || activeStage === 'rudder')) {
           const pulse = Math.sin(Math.min(1, (activeManeuver.until - now) / 2400) * Math.PI);
 
-          if (stage === 'aileron') {
+          if (activeStage === 'aileron') {
             if (activeManeuver.mode === 'roll-left') {
               targetRoll = -0.72 * pulse;
-              aileronLDef =  0.65 * pulse; // kiri naik
-              aileronRDef = -0.65 * pulse; // kanan turun
+              aileronLDef = -0.65 * pulse; // trailing edge kiri NAIK (+Y)
+              aileronRDef =  0.65 * pulse; // trailing edge kanan TURUN (-Y)
             }
             if (activeManeuver.mode === 'roll-right') {
               targetRoll =  0.72 * pulse;
-              aileronLDef = -0.65 * pulse; // kiri turun
-              aileronRDef =  0.65 * pulse; // kanan naik
+              aileronLDef =  0.65 * pulse; // trailing edge kiri TURUN (-Y)
+              aileronRDef = -0.65 * pulse; // trailing edge kanan NAIK (+Y)
             }
           }
-         if (stage === 'elevator') {
+          if (activeStage === 'elevator') {
             if (activeManeuver.mode === 'pitch-up') {
               targetPitch =  0.42 * pulse;
               elevatorDef = -0.65 * pulse; // trailing edge NAIK (+Y) -> pitch up
@@ -1304,7 +1332,7 @@
               elevatorDef =  0.65 * pulse; // trailing edge TURUN (-Y) -> pitch down
             }
           }
-          if (stage === 'rudder') {
+          if (activeStage === 'rudder') {
             if (activeManeuver.mode === 'yaw-left') {
               targetYaw = rotY + 0.55 * pulse;
               rudderDef = -0.65 * pulse; // rudder deflects LEFT (-Z) -> yaw left
@@ -1325,8 +1353,8 @@
         aircraft.pivots.elevatorPivot.rotation.z     += (elevatorDef - aircraft.pivots.elevatorPivot.rotation.z) * 0.18;
         aircraft.pivots.rudderPivot.rotation.y       += (rudderDef   - aircraft.pivots.rudderPivot.rotation.y) * 0.18;
 
-        renderer.render(scene, camera);
-      });
+        extRenderer.render(extScene, extCamera);
+      }
 
       if (cpHost.offsetParent) {
         cpCamera.position.lerp(desiredCamPos, 0.08);
@@ -1415,6 +1443,7 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo(0, 0);
+      window.dispatchEvent(new Event('screenchange'));
       window.dispatchEvent(new Event('resize'));
     }
 

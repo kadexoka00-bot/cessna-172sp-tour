@@ -289,6 +289,15 @@
       color: #475569;
     }
 
+    .btn-hide-exp {
+      background: #f1f5f9;
+      color: #0f3d5e;
+      border: 1.5px solid #94a3b8;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      padding: 11px 16px;
+    }
+
     .btn-group {
       display: flex;
       flex-direction: column;
@@ -352,6 +361,39 @@
     @keyframes slideInUp {
       from { opacity: 0; transform: translateY(40px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    body.modal-hidden-for-3d .modal-overlay {
+      display: none !important;
+    }
+
+    body.modal-hidden-for-3d .screen.active .card {
+      transform: none !important;
+    }
+
+    .show-exp-fab {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 180;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 2px solid #bae6fd;
+      background: #0f3d5e;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+
+    .show-exp-fab.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .modal-icon { font-size: 2.2rem; margin-bottom: 8px; }
@@ -452,6 +494,48 @@
       font-weight: 700;
       color: #cbd5e1;
       text-align: right;
+    }
+
+    @media (max-width: 900px), (max-aspect-ratio: 4/5) {
+      .screen {
+        justify-content: flex-start;
+        padding: 14px 14px 48vh;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      .viewer-host {
+        height: 185px;
+        margin-bottom: 10px;
+      }
+
+      body.modal-open .screen.active .card {
+        transform: translateY(-20px) scale(0.96);
+      }
+
+      .modal-box {
+        max-height: 44vh;
+        padding: 16px 15px;
+        border-radius: 20px;
+      }
+
+      .modal-icon {
+        font-size: 1.6rem;
+        margin-bottom: 4px;
+      }
+
+      .modal-box h2 {
+        font-size: 1.1rem;
+        margin-bottom: 6px;
+      }
+
+      .modal-box p {
+        font-size: 0.84rem;
+        line-height: 1.48;
+        margin-bottom: 12px;
+      }
     }
   </style>
 </head>
@@ -697,6 +781,7 @@
         Saat pesawat berlari kencang di landasan, udara mengalir di atas dan di bawah sayap. Perbedaan tekanan inilah yang menciptakan dorongan ke atas bernama <b>gaya angkat (lift)</b>.<br><br>
         Di pesawat latih <b>Cessna 172SP</b>, sayapnya diletakkan di bagian atas badan (<i>high-wing</i>) agar lebih stabil secara alami dan di dalamnya tersimpan tangki bahan bakar.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-wing')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToAileron()">Lanjut ke Aileron (Roll) →</button>
     </div>
   </div>
@@ -713,6 +798,7 @@
       <p>
         Saat pilot memutar <i>yoke</i> ke kiri, aileron kiri naik (mengurangi <i>lift</i>) dan aileron kanan turun (menambah <i>lift</i>), sehingga pesawat me-<i>roll</i> ke kiri. Sebaliknya berlaku untuk <i>roll</i> ke kanan.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-aileron')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToFuselage()">continue ke Fuselage?</button>
     </div>
   </div>
@@ -724,6 +810,7 @@
       <p>
         <b>Fuselage</b> adalah tubuh utama pesawat yang menyatukan sayap, ekor, mesin, dan roda. Di dalamnya ada kabin tempat pilot mengendalikan pesawat dan penumpang duduk.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-fuselage')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToEmpennage()">continue?</button>
     </div>
   </div>
@@ -735,6 +822,7 @@
       <p>
         <b>Empennage</b> adalah bagian ekor belakang pesawat yang menjaga stabilitas dan arah terbang. Setelah ini kita akan bedah dua kontrol utamanya: <b>Elevator</b> (pitch) dan <b>Rudder</b> (yaw).
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-empennage')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToElevator()">Lanjut ke Elevator (Pitch) →</button>
     </div>
   </div>
@@ -751,6 +839,7 @@
       <p>
         Menarik <i>yoke</i> mengangkat elevator ke atas sehingga gaya tekan ke bawah di ekor bertambah dan hidung pesawat terangkat (<i>pitch up</i>). Mendorong <i>yoke</i> melakukan kebalikannya.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-elevator')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToRudder()">Lanjut ke Rudder (Yaw) →</button>
     </div>
   </div>
@@ -767,6 +856,7 @@
       <p>
         Menginjak pedal kiri membelokkan rudder ke kiri sehingga hidung pesawat me-<i>yaw</i> ke kiri (dan membantu koordinasi belokan bersama aileron).
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-rudder')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToGear()">continue ke Landing Gear?</button>
     </div>
   </div>
@@ -778,6 +868,7 @@
       <p>
         Kaki-kaki pesawat model <i>tricycle</i> (satu roda depan + dua roda utama) yang menyerap benturan saat mendarat.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-gear')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToCargo()">continue?</button>
     </div>
   </div>
@@ -789,6 +880,7 @@
       <p>
         Ruang bagasi di belakang kursi penumpang. Penempatan barang wajib diperhitungkan agar titik keseimbangan pesawat tetap aman.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-cargo')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToPowerplant()">continue?</button>
     </div>
   </div>
@@ -800,6 +892,7 @@
       <p>
         Jantung mesin piston berpendingin udara di balik <i>cowling</i> depan yang menghasilkan tenaga putar untuk memutar baling-baling.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-powerplant')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToPropeller()">continue?</button>
     </div>
   </div>
@@ -811,6 +904,7 @@
       <p>
         Baling-baling yang mendorong udara ke belakang untuk menghasilkan <b>gaya dorong (thrust)</b> agar pesawat melaju ke depan.
       </p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-propeller')">HIDE EXPLANATION</button>
       <button class="btn btn-primary" onclick="goToCockpit()">Masuk ke 3D Cockpit (G1000) 🕹️</button>
     </div>
   </div>
@@ -822,6 +916,7 @@
       <h2 id="cp-info-title">Komponen Kokpit</h2>
       <div class="location-pill" id="cp-info-location">Lokasi di Kokpit 3D</div>
       <p id="cp-info-desc"></p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-cockpit-info')">HIDE EXPLANATION</button>
       <div class="btn-group">
         <button class="btn btn-primary" id="cp-next-btn" onclick="nextCockpitStep()">Komponen Berikutnya →</button>
         <button class="btn btn-gray" onclick="closeModal('modal-cockpit-info')">Tutup Sementara</button>
@@ -854,9 +949,14 @@
       <div class="modal-icon">💖🩺</div>
       <h2>HAIII BU DOKTER LOOPYYYY</h2>
       <p class="center-text" style="color:#6d3b47; margin-bottom: 18px;">Halaman selanjutnya siap kita lanjutin kapan aja ✨</p>
+      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-loopy')">HIDE EXPLANATION</button>
       <button class="btn btn-pink" onclick="closeModal('modal-loopy')">Tutup</button>
     </div>
   </div>
+
+  <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
+    SHOW EXPLANATION
+  </button>
 
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
@@ -1401,6 +1501,37 @@
     const cockpitOrder = ['intro', 'pfd', 'audio', 'mfd', 'standby', 'yoke', 'throttle', 'switches', 'flaps', 'rudder'];
     let currentCockpitKey = 'intro';
     let specialLoadingTimeouts = [];
+    let hiddenExplanationModalId = null;
+
+    function updateShowExplanationFab() {
+      const fab = document.getElementById('btn-show-explanation');
+      if (!fab) return;
+      fab.classList.toggle('visible', Boolean(hiddenExplanationModalId));
+    }
+
+    function hideExplanation(modalId) {
+      const activeModal = modalId
+        ? document.getElementById(modalId)
+        : document.querySelector('.modal-overlay.active');
+      if (!activeModal) return;
+
+      hiddenExplanationModalId = activeModal.id;
+      activeModal.classList.remove('active');
+      document.body.classList.add('modal-hidden-for-3d');
+      if (!document.querySelector('.modal-overlay.active')) {
+        document.body.classList.remove('modal-open');
+      }
+      updateShowExplanationFab();
+    }
+
+    function showExplanation() {
+      if (!hiddenExplanationModalId) return;
+      const targetId = hiddenExplanationModalId;
+      hiddenExplanationModalId = null;
+      document.body.classList.remove('modal-hidden-for-3d');
+      updateShowExplanationFab();
+      openModal(targetId);
+    }
 
     function triggerManeuver(mode, btnEl) {
       document.querySelectorAll('.btn-control.active-maneuver').forEach(b => b.classList.remove('active-maneuver'));
@@ -1463,6 +1594,9 @@
     }
 
     function showScreen(id) {
+      hiddenExplanationModalId = null;
+      document.body.classList.remove('modal-hidden-for-3d');
+      updateShowExplanationFab();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo(0, 0);
@@ -1470,9 +1604,18 @@
       window.dispatchEvent(new Event('resize'));
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('active'); document.body.classList.add('modal-open'); }
+    function openModal(id) {
+      hiddenExplanationModalId = null;
+      document.body.classList.remove('modal-hidden-for-3d');
+      updateShowExplanationFab();
+      document.getElementById(id).classList.add('active');
+      document.body.classList.add('modal-open');
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.remove('active');
+      if (hiddenExplanationModalId === id) hiddenExplanationModalId = null;
+      updateShowExplanationFab();
       if (!document.querySelector('.modal-overlay.active')) document.body.classList.remove('modal-open');
     }
 

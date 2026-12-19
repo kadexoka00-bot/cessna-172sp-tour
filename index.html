@@ -1311,17 +1311,17 @@
           const pulse = Math.sin(Math.min(1, (activeManeuver.until - now) / 2400) * Math.PI);
 
           if (activeStage === 'aileron') {
-            if (activeManeuver.mode === 'roll-left') {
-              targetRoll = -0.72 * pulse;
-              aileronLDef = -0.65 * pulse; // left aileron UP
-              aileronRDef =  0.65 * pulse; // right aileron DOWN
-            }
-            if (activeManeuver.mode === 'roll-right') {
-              targetRoll =  0.72 * pulse;
-              aileronLDef =  0.65 * pulse; // left aileron DOWN
-              aileronRDef = -0.65 * pulse; // right aileron UP
-            }
-          }
+  if (activeManeuver.mode === 'roll-left') {
+    targetRoll = -0.72 * pulse;
+    aileronLDef =  0.65 * pulse; // left aileron UP (ubah dari -0.65 ke 0.65)
+    aileronRDef = -0.65 * pulse; // right aileron DOWN (ubah dari 0.65 ke -0.65)
+  }
+  if (activeManeuver.mode === 'roll-right') {
+    targetRoll =  0.72 * pulse;
+    aileronLDef = -0.65 * pulse; // left aileron DOWN (ubah dari 0.65 ke -0.65)
+    aileronRDef =  0.65 * pulse; // right aileron UP (ubah dari -0.65 ke 0.65)
+  }
+}
           if (activeStage === 'elevator') {
             if (activeManeuver.mode === 'pitch-up') {
               targetPitch =  0.42 * pulse;

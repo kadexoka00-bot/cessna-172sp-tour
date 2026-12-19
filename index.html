@@ -1313,33 +1313,33 @@
           if (activeStage === 'aileron') {
             if (activeManeuver.mode === 'roll-left') {
               targetRoll = -0.72 * pulse;
-              aileronLDef = -0.65 * pulse; // trailing edge kiri NAIK (+Y)
-              aileronRDef =  0.65 * pulse; // trailing edge kanan TURUN (-Y)
+              aileronLDef =  0.65 * pulse; // left aileron UP
+              aileronRDef = -0.65 * pulse; // right aileron DOWN
             }
             if (activeManeuver.mode === 'roll-right') {
               targetRoll =  0.72 * pulse;
-              aileronLDef =  0.65 * pulse; // trailing edge kiri TURUN (-Y)
-              aileronRDef = -0.65 * pulse; // trailing edge kanan NAIK (+Y)
+              aileronLDef = -0.65 * pulse; // left aileron DOWN
+              aileronRDef =  0.65 * pulse; // right aileron UP
             }
           }
           if (activeStage === 'elevator') {
             if (activeManeuver.mode === 'pitch-up') {
               targetPitch =  0.42 * pulse;
-              elevatorDef = -0.65 * pulse; // trailing edge NAIK (+Y) -> pitch up
+              elevatorDef = -0.65 * pulse; // elevator UP (pitch up)
             }
             if (activeManeuver.mode === 'pitch-down') {
               targetPitch = -0.42 * pulse;
-              elevatorDef =  0.65 * pulse; // trailing edge TURUN (-Y) -> pitch down
+              elevatorDef =  0.65 * pulse; // elevator DOWN (pitch down)
             }
           }
           if (activeStage === 'rudder') {
             if (activeManeuver.mode === 'yaw-left') {
               targetYaw = rotY + 0.55 * pulse;
-              rudderDef = -0.65 * pulse; // rudder deflects LEFT (-Z) -> yaw left
+              rudderDef = -0.65 * pulse; // rudder deflects LEFT
             }
             if (activeManeuver.mode === 'yaw-right') {
               targetYaw = rotY - 0.55 * pulse;
-              rudderDef =  0.65 * pulse; // rudder deflects RIGHT (+Z) -> yaw right
+              rudderDef =  0.65 * pulse; // rudder deflects RIGHT
             }
           }
         }

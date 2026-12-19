@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Explore Cessna 172SP 3D & G1000 Cockpit ✈️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    body.theme-aviation {
+      background: linear-gradient(180deg, #1d6fa5 0%, #56ccf2 55%, #eaf6ff 100%);
+      color: #102a43;
+    }
+
+    body.theme-cockpit {
+      background: linear-gradient(180deg, #0b1120 0%, #1e293b 55%, #0f172a 100%);
+      color: #f8fafc;
+    }
+
+    body.theme-special {
+      background: linear-gradient(135deg, #ffd6e7 0%, #ffeef5 50%, #d4f1f9 100%);
+      color: #4a1c40;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cloud {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 50px;
+      filter: blur(1px);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    body.theme-cockpit .cloud { opacity: 0.08; }
+    .cloud-1 { width: 120px; height: 38px; top: 8%; left: -20px; }
+    .cloud-2 { width: 160px; height: 48px; top: 18%; right: -30px; }
+    .cloud-3 { width: 100px; height: 30px; bottom: 15%; left: 10%; }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 40px rgba(16, 42, 67, 0.16);
+      text-align: center;
+      backdrop-filter: blur(8px);
+      transition: transform 0.35s ease;
+    }
+
+    .card-cockpit {
+      max-width: 560px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #334155;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 769px) {
+      body.modal-open .screen.active .card {
+        transform: translateX(-205px);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .badge-dark {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      color: #0f3d5e;
+    }
+
+    .card-cockpit h1 { color: #f8fafc; }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #486581;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .card-cockpit .subtitle { color: #94a3b8; }
+
+    .viewer-host {
+      width: 100%;
+      height: 230px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(180deg, #cdeeff 0%, #f2faff 100%);
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .control-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-control {
+      padding: 11px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 1.5px solid #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-control:hover, .btn-control.active-maneuver {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-control:active { transform: scale(0.97); }
+
+    .maneuver-status {
+      font-size: 0.78rem;
+      color: #0f3d5e;
+      background: #e0f2fe;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .cockpit-3d-host {
+      width: 100%;
+      height: 315px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      border: 2px solid #7dd3fc;
+      background: linear-gradient(180deg, #cfeaff 0%, #e9f6ff 55%, #f8fcff 100%);
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .cockpit-3d-host:active { cursor: grabbing; }
+
+    .cockpit-active-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .cockpit-active-banner strong { color: #ffffff; }
+
+    .viewer-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.72rem;
+      color: #0f3d5e;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #bae6fd;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cockpit-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover, .chip-btn.selected {
+      background: #d97706;
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ff5d8f, #ff2e6e);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(255, 46, 110, 0.35);
+    }
+
+    .btn-gray {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      z-index: 100;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: slideInRight 0.3s ease;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 395px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      border: 2px solid #e0f2fe;
+      pointer-events: auto;
+      color: #1e293b;
+    }
+
+    @media (max-width: 768px) {
+      .modal-overlay {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .modal-overlay.active { animation: slideInUp 0.3s ease; }
+
+      .modal-box {
+        max-width: 100%;
+        max-height: 68vh;
+        padding: 20px 16px;
+      }
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .modal-box h2 { font-size: 1.25rem; color: #0f3d5e; margin-bottom: 8px; }
+    .spec-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #0f3d5e;
+    }
+    .location-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .modal-box p { font-size: 0.91rem; color: #334155; line-height: 1.65; margin-bottom: 16px; text-align: left; }
+    .modal-box p.center-text { text-align: center; }
+
+    .modal-box.special-box {
+      border: 3px solid #ffb3c6;
+      background: linear-gradient(180deg, #fff5f8 0%, #ffffff 100%);
+    }
+    .modal-box.special-box h2 { color: #d90429; font-size: 1.45rem; }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* Overlay Loading Minimalis: "loading content", progress bar, dan % */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #090d16 100%);
+      color: #f8fafc;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .loading-card {
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .loading-label {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #ff8fab);
+      transition: width 0.2s ease-out;
+    }
+
+    .loading-percent {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: right;
+    }
+  </style>
+</head>
+<body class="theme-aviation">
+
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loading-special">
+    <div class="loading-card">
+      <div class="loading-label">loading content</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="special-progress-fill"></div>
+      </div>
+      <div class="loading-percent" id="special-percent">0%</div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 1: HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="card">
+      <span class="badge">Basic Aircraft Knowledge • 3D</span>
+      <h1>Cessna 172SP Skyhawk</h1>
+      <p class="subtitle">Geser pesawat 3D-nya pakai jari atau mouse, lalu mulai jelajah dari bagian luar sampai masuk ke kokpit 3D Garmin G1000!</p>
+      <div class="viewer-host" data-stage="home">
+        <span class="viewer-hint">Drag 360°</span>
+      </div>
+      <button class="btn btn-primary" onclick="goToWing()">ayo explore ✈️</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: WINGS -->
+  <section class="screen" id="screen-wing">
+    <div class="card">
+      <span class="badge">Part 1 • Wings (Sayap)</span>
+      <h1>Bagian Sayap Pesawat</h1>
+      <p class="subtitle">Bagian sayap atas (high-wing) sedang disorot dalam 3D.</p>
+      <div class="viewer-host" data-stage="wing">
+        <span class="viewer-hint">Highlight: Wings</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-wing')">Baca Penjelasan Wing</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2B: AILERON (SUB-SECTION WINGS) -->
+  <section class="screen" id="screen-aileron">
+    <div class="card">
+      <span class="badge">Part 1B • Primary Control • Aileron</span>
+      <h1>Aileron & Gerakan Roll</h1>
+      <p class="subtitle">Aileron kiri & kanan disorot kuning di ujung sayap. Uji defleksi & gerak <b>roll</b> pesawat 3D.</p>
+      <div class="viewer-host" data-stage="aileron">
+        <span class="viewer-hint">Highlight: L/R Aileron</span>
+      </div>
+      <div class="control-actions">
+        <button class="btn-control" id="btn-roll-left" onclick="triggerManeuver('roll-left', this)">ROLL TO THE LEFT</button>
+        <button class="btn-control" id="btn-roll-right" onclick="triggerManeuver('roll-right', this)">ROLL TO THE RIGHT</button>
+      </div>
+      <div class="maneuver-status" id="status-aileron">Mode: Netral (Klik tombol untuk simulasi roll & defleksi aileron)</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="openModal('modal-aileron')">Baca Penjelasan Aileron</button>
+        <button class="btn btn-gray" onclick="goToFuselage()">Lanjut ke Fuselage →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 3: FUSELAGE -->
+  <section class="screen" id="screen-fuselage">
+    <div class="card">
+      <span class="badge">Part 2 • Fuselage (Badan)</span>
+      <h1>Bagian Badan Pesawat</h1>
+      <p class="subtitle">Fokus ke badan utama pesawat tempat kokpit dan kabin.</p>
+      <div class="viewer-host" data-stage="fuselage">
+        <span class="viewer-hint">Highlight: Fuselage</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-fuselage')">Baca Penjelasan Fuselage</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4: EMPENNAGE -->
+  <section class="screen" id="screen-empennage">
+    <div class="card">
+      <span class="badge">Part 3 • Empennage (Ekor)</span>
+      <h1>Bagian Ekor Pesawat</h1>
+      <p class="subtitle">Fokus ke stabiliser vertikal & horizontal di bagian belakang.</p>
+      <div class="viewer-host" data-stage="empennage">
+        <span class="viewer-hint">Highlight: Empennage</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-empennage')">Baca Penjelasan Empennage</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4B: ELEVATOR (SUB-SECTION EMPENNAGE) -->
+  <section class="screen" id="screen-elevator">
+    <div class="card">
+      <span class="badge">Part 3B • Primary Control • Elevator</span>
+      <h1>Elevator & Gerakan Pitch</h1>
+      <p class="subtitle">Elevator disorot kuning di ekor horizontal. Uji defleksi & gerak <b>pitch</b> pesawat 3D.</p>
+      <div class="viewer-host" data-stage="elevator">
+        <span class="viewer-hint">Highlight: Elevator</span>
+      </div>
+      <div class="control-actions">
+        <button class="btn-control" id="btn-pitch-up" onclick="triggerManeuver('pitch-up', this)">PITCH UP (NOSE UP)</button>
+        <button class="btn-control" id="btn-pitch-down" onclick="triggerManeuver('pitch-down', this)">PITCH DOWN (NOSE DOWN)</button>
+      </div>
+      <div class="maneuver-status" id="status-elevator">Mode: Netral (Klik tombol untuk simulasi pitch & defleksi elevator)</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="openModal('modal-elevator')">Baca Penjelasan Elevator</button>
+        <button class="btn btn-gray" onclick="goToRudder()">Lanjut ke Rudder →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4C: RUDDER (SUB-SECTION EMPENNAGE) -->
+  <section class="screen" id="screen-rudder">
+    <div class="card">
+      <span class="badge">Part 3C • Primary Control • Rudder</span>
+      <h1>Rudder & Gerakan Yaw</h1>
+      <p class="subtitle">Rudder disorot kuning di sirip vertikal. Uji defleksi & gerak <b>yaw</b> pesawat 3D.</p>
+      <div class="viewer-host" data-stage="rudder">
+        <span class="viewer-hint">Highlight: Rudder</span>
+      </div>
+      <div class="control-actions">
+        <button class="btn-control" id="btn-yaw-left" onclick="triggerManeuver('yaw-left', this)">YAW TO THE LEFT</button>
+        <button class="btn-control" id="btn-yaw-right" onclick="triggerManeuver('yaw-right', this)">YAW TO THE RIGHT</button>
+      </div>
+      <div class="maneuver-status" id="status-rudder">Mode: Netral (Klik tombol untuk simulasi yaw & defleksi rudder)</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="openModal('modal-rudder')">Baca Penjelasan Rudder</button>
+        <button class="btn btn-gray" onclick="goToGear()">Lanjut ke Landing Gear →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 5: LANDING GEAR -->
+  <section class="screen" id="screen-gear">
+    <div class="card">
+      <span class="badge">Part 4 • Landing Gear (Roda)</span>
+      <h1>Landing Gear Section</h1>
+      <p class="subtitle">Kaki-kaki pesawat yang menopang saat lepas landas dan mendarat.</p>
+      <div class="viewer-host" data-stage="gear">
+        <span class="viewer-hint">Highlight: Landing Gear</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-gear')">Baca Penjelasan Landing Gear</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 6: CARGO COMPARTMENT -->
+  <section class="screen" id="screen-cargo">
+    <div class="card">
+      <span class="badge">Part 5 • Cargo Compartment</span>
+      <h1>Cargo Compartment</h1>
+      <p class="subtitle">Ruang bagasi di bagian belakang kabin pesawat.</p>
+      <div class="viewer-host" data-stage="cargo">
+        <span class="viewer-hint">Highlight: Cargo Area</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-cargo')">Baca Penjelasan Cargo</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 7: POWERPLANT -->
+  <section class="screen" id="screen-powerplant">
+    <div class="card">
+      <span class="badge">Part 6 • Powerplant (Mesin)</span>
+      <h1>Powerplant Section</h1>
+      <p class="subtitle">Jantung mesin pesawat di balik cowling depan.</p>
+      <div class="viewer-host" data-stage="powerplant">
+        <span class="viewer-hint">Highlight: Powerplant</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-powerplant')">Baca Penjelasan Powerplant</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 8: PROPELLER -->
+  <section class="screen" id="screen-propeller">
+    <div class="card">
+      <span class="badge">Part 7 • Propeller (Baling-Baling)</span>
+      <h1>Propeller Section</h1>
+      <p class="subtitle">Baling-baling yang menarik pesawat melaju ke depan.</p>
+      <div class="viewer-host" data-stage="propeller">
+        <span class="viewer-hint">Highlight: Propeller</span>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-propeller')">Baca Penjelasan Propeller</button>
+    </div>
+  </section>
+
+  <!-- HALAMAN 9: COCKPIT 3D INTERAKTIF (GARMIN G1000) -->
+  <section class="screen" id="screen-cockpit">
+    <div class="card card-cockpit">
+      <span class="badge badge-dark">Part 8 • 3D Cockpit Tour (Garmin G1000)</span>
+      <h1>Cessna 172S G1000 Cockpit 🕹️</h1>
+      <p class="subtitle">Komponen yang sedang dibahas akan menyala kuning di kokpit 3D. Drag untuk melihat sekeliling atau tap komponennya.</p>
+
+      <div class="cockpit-active-banner" id="cockpit-banner">
+        <span>Highlight aktif: <strong id="cockpit-banner-name">Semua Panel G1000</strong></span>
+        <span id="cockpit-banner-pos" style="color:#7dd3fc;">Tengah Panel</span>
+      </div>
+
+      <div class="cockpit-3d-host" id="cockpit-3d-host">
+        <span class="viewer-hint">Drag & Tap Komponen 3D</span>
+      </div>
+
+      <div class="cockpit-chips">
+        <button class="chip-btn" id="chip-pfd" onclick="selectCockpit('pfd')">PFD</button>
+        <button class="chip-btn" id="chip-audio" onclick="selectCockpit('audio')">GMA 1347 Audio</button>
+        <button class="chip-btn" id="chip-mfd" onclick="selectCockpit('mfd')">MFD</button>
+        <button class="chip-btn" id="chip-standby" onclick="selectCockpit('standby')">Standby</button>
+        <button class="chip-btn" id="chip-yoke" onclick="selectCockpit('yoke')">Control Yoke</button>
+        <button class="chip-btn" id="chip-throttle" onclick="selectCockpit('throttle')">Throttle & Mixture</button>
+        <button class="chip-btn" id="chip-switches" onclick="selectCockpit('switches')">Switches</button>
+        <button class="chip-btn" id="chip-flaps" onclick="selectCockpit('flaps')">Flaps & Trim</button>
+        <button class="chip-btn" id="chip-rudder" onclick="selectCockpit('rudder')">Rudder Pedals</button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="selectCockpit('intro')">📖 Baca Ulang Pengenalan G1000</button>
+        <button class="btn btn-pink" onclick="openFinalQuestion()">Selesai Cockpit Tour →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 10: SPESIAL -->
+  <section class="screen" id="screen-special">
+    <div class="card" style="background: rgba(255,255,255,0.92); border: 2px solid #ffc2d4;">
+      <span class="badge" style="background:#ffe5ec; color:#c9184a;">Special Flight Destination 💖</span>
+      <h1 style="color:#c9184a;">Mendarat di Halaman Spesial!</h1>
+      <p class="subtitle" style="color:#6d3b47;">Yeay, akhirnya sampai juga di bagian paling seru...</p>
+      <div class="viewer-host" data-stage="special" style="border-color:#ffccd5;">
+        <span class="viewer-hint">3D Flight</span>
+      </div>
+      <button class="btn btn-pink" onclick="openModal('modal-loopy')">Buka Pesan</button>
+    </div>
+  </section>
+
+  <!-- POP-UP MODALS -->
+  <div class="modal-overlay" id="modal-wing">
+    <div class="modal-box">
+      <div class="modal-icon">🪽</div>
+      <h2>Wings (Sayap Pesawat)</h2>
+      <p>
+        Bayangkan seekor burung raksasa yang membentangkan kedua tangannya di udara. Nah, <b>sayap (wing)</b> adalah bagian paling ajaib pada pesawat yang membuat benda seberat lebih dari satu ton ini bisa <b>terbang dan melayang di langit</b> tanpa jatuh!<br><br>
+        Saat pesawat berlari kencang di landasan, udara mengalir di atas dan di bawah sayap. Perbedaan tekanan inilah yang menciptakan dorongan ke atas bernama <b>gaya angkat (lift)</b>.<br><br>
+        Di pesawat latih <b>Cessna 172SP</b>, sayapnya diletakkan di bagian atas badan (<i>high-wing</i>) agar lebih stabil secara alami dan di dalamnya tersimpan tangki bahan bakar.
+      </p>
+      <button class="btn btn-primary" onclick="goToAileron()">Lanjut ke Aileron (Roll) →</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-aileron">
+    <div class="modal-box">
+      <div class="modal-icon">🔄</div>
+      <h2>Aileron</h2>
+      <div class="spec-box">
+        <b>Axis:</b> Longitudinal axis (gerakan <b>roll</b>)<br>
+        <b>Movement:</b> Defleksi berlawanan di ujung luar sayap (kiri naik / kanan turun untuk roll kiri, dan sebaliknya)<br>
+        <b>Control column:</b> <b>Control yoke</b> diputar ke kiri atau ke kanan
+      </div>
+      <p>
+        Saat pilot memutar <i>yoke</i> ke kiri, aileron kiri naik (mengurangi <i>lift</i>) dan aileron kanan turun (menambah <i>lift</i>), sehingga pesawat me-<i>roll</i> ke kiri. Sebaliknya berlaku untuk <i>roll</i> ke kanan.
+      </p>
+      <button class="btn btn-primary" onclick="goToFuselage()">continue ke Fuselage?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-fuselage">
+    <div class="modal-box">
+      <div class="modal-icon">🛩️</div>
+      <h2>Fuselage (Badan Pesawat)</h2>
+      <p>
+        <b>Fuselage</b> adalah tubuh utama pesawat yang menyatukan sayap, ekor, mesin, dan roda. Di dalamnya ada kabin tempat pilot mengendalikan pesawat dan penumpang duduk.
+      </p>
+      <button class="btn btn-primary" onclick="goToEmpennage()">continue?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-empennage">
+    <div class="modal-box">
+      <div class="modal-icon">⚖️</div>
+      <h2>Empennage (Ekor Pesawat)</h2>
+      <p>
+        <b>Empennage</b> adalah bagian ekor belakang pesawat yang menjaga stabilitas dan arah terbang. Setelah ini kita akan bedah dua kontrol utamanya: <b>Elevator</b> (pitch) dan <b>Rudder</b> (yaw).
+      </p>
+      <button class="btn btn-primary" onclick="goToElevator()">Lanjut ke Elevator (Pitch) →</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-elevator">
+    <div class="modal-box">
+      <div class="modal-icon">↕️</div>
+      <h2>Elevator</h2>
+      <div class="spec-box">
+        <b>Axis:</b> Lateral axis (gerakan <b>pitch</b>)<br>
+        <b>Movement:</b> Defleksi serempak naik/turun pada <i>horizontal stabilizer</i> untuk menaikkan atau menurunkan hidung pesawat<br>
+        <b>Control column:</b> <b>Control yoke</b> ditarik (<i>pull</i>) untuk <i>nose up</i> atau didorong (<i>push</i>) untuk <i>nose down</i>
+      </div>
+      <p>
+        Menarik <i>yoke</i> mengangkat elevator ke atas sehingga gaya tekan ke bawah di ekor bertambah dan hidung pesawat terangkat (<i>pitch up</i>). Mendorong <i>yoke</i> melakukan kebalikannya.
+      </p>
+      <button class="btn btn-primary" onclick="goToRudder()">Lanjut ke Rudder (Yaw) →</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-rudder">
+    <div class="modal-box">
+      <div class="modal-icon">↔️</div>
+      <h2>Rudder</h2>
+      <div class="spec-box">
+        <b>Axis:</b> Vertical axis (gerakan <b>yaw</b>)<br>
+        <b>Movement:</b> Defleksi kiri/kanan pada <i>vertical stabilizer</i> untuk membelokkan hidung pesawat secara horizontal<br>
+        <b>Control column:</b> <b>Rudder pedals</b> (pedal kaki kiri/kanan)
+      </div>
+      <p>
+        Menginjak pedal kiri membelokkan rudder ke kiri sehingga hidung pesawat me-<i>yaw</i> ke kiri (dan membantu koordinasi belokan bersama aileron).
+      </p>
+      <button class="btn btn-primary" onclick="goToGear()">continue ke Landing Gear?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-gear">
+    <div class="modal-box">
+      <div class="modal-icon">🛞</div>
+      <h2>Landing Gear Section</h2>
+      <p>
+        Kaki-kaki pesawat model <i>tricycle</i> (satu roda depan + dua roda utama) yang menyerap benturan saat mendarat.
+      </p>
+      <button class="btn btn-primary" onclick="goToCargo()">continue?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-cargo">
+    <div class="modal-box">
+      <div class="modal-icon">🧳</div>
+      <h2>Cargo Compartment</h2>
+      <p>
+        Ruang bagasi di belakang kursi penumpang. Penempatan barang wajib diperhitungkan agar titik keseimbangan pesawat tetap aman.
+      </p>
+      <button class="btn btn-primary" onclick="goToPowerplant()">continue?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-powerplant">
+    <div class="modal-box">
+      <div class="modal-icon">⚙️</div>
+      <h2>Powerplant Section</h2>
+      <p>
+        Jantung mesin piston berpendingin udara di balik <i>cowling</i> depan yang menghasilkan tenaga putar untuk memutar baling-baling.
+      </p>
+      <button class="btn btn-primary" onclick="goToPropeller()">continue?</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-propeller">
+    <div class="modal-box">
+      <div class="modal-icon">🌀</div>
+      <h2>Propeller Section</h2>
+      <p>
+        Baling-baling yang mendorong udara ke belakang untuk menghasilkan <b>gaya dorong (thrust)</b> agar pesawat melaju ke depan.
+      </p>
+      <button class="btn btn-primary" onclick="goToCockpit()">Masuk ke 3D Cockpit (G1000) 🕹️</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-cockpit-info">
+    <div class="modal-box">
+      <span class="step-tag" id="cp-info-step">Cockpit Tour</span>
+      <div class="modal-icon" id="cp-info-icon">🖥️</div>
+      <h2 id="cp-info-title">Komponen Kokpit</h2>
+      <div class="location-pill" id="cp-info-location">Lokasi di Kokpit 3D</div>
+      <p id="cp-info-desc"></p>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="cp-next-btn" onclick="nextCockpitStep()">Komponen Berikutnya →</button>
+        <button class="btn btn-gray" onclick="closeModal('modal-cockpit-info')">Tutup Sementara</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal-box">
+      <div class="modal-icon">🤔✨</div>
+      <h2 class="center-text">masih semangat untuk part terakhir?</h2>
+      <div class="btn-group">
+        <button class="btn btn-pink" onclick="startSpecialWithLoading()">MASIH DONG</button>
+        <button class="btn btn-gray" onclick="giveUp()">NYERAH AH:(</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-end">
+    <div class="modal-box">
+      <div class="modal-icon">👋</div>
+      <p class="center-text" style="font-size: 1.05rem; margin-bottom: 8px;">okay, terimakasih sudah mau explore bareng</p>
+      <p class="center-text" style="font-size: 0.85rem; font-weight: 700; color: #64748b; letter-spacing: 1px;">SESI BERAKHIR</p>
+      <button class="btn btn-gray" onclick="location.reload()">Ulangi dari Awal</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-loopy">
+    <div class="modal-box special-box">
+      <div class="modal-icon">💖🩺</div>
+      <h2>HAIII BU DOKTER LOOPYYYY</h2>
+      <p class="center-text" style="color:#6d3b47; margin-bottom: 18px;">Halaman selanjutnya siap kita lanjutin kapan aja ✨</p>
+      <button class="btn btn-pink" onclick="closeModal('modal-loopy')">Tutup</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const hosts = Array.from(document.querySelectorAll('.viewer-host'));
+    const scenes = [];
+    const activeManeuver = { mode: null, until: 0 };
+
+    window.setAircraftManeuver = function(mode, durationMs = 2400) {
+      activeManeuver.mode = mode;
+      activeManeuver.until = performance.now() + durationMs;
+    };
+
+    const cameraPresets = {
+      home:       { pos: [5.4, 2.2, 6.2], target: [0, 0.3, 0] },
+      wing:       { pos: [3.2, 3.6, 4.4], target: [0.3, 1.0, 0] },
+      aileron:    { pos: [-5.4, 2.6, 4.8], target: [0.2, 0.45, 0] },
+      fuselage:   { pos: [0.5, 1.4, 7.2], target: [0.4, 0.1, 0] },
+      empennage:  { pos: [-5.6, 2.2, 3.8], target: [-2.8, 0.9, 0] },
+      elevator:   { pos: [-5.5, 2.1, 4.2], target: [-2.3, 0.35, 0] },
+      rudder:     { pos: [-5.5, 2.4, 3.9], target: [-2.4, 0.75, 0] },
+      gear:       { pos: [3.2, -0.4, 5.6], target: [0.8, -0.9, 0] },
+      cargo:      { pos: [-3.4, 1.4, 4.6], target: [-1.2, 0.1, 0] },
+      powerplant: { pos: [6.2, 1.2, 3.6], target: [2.6, 0.0, 0] },
+      propeller:  { pos: [7.2, 0.8, 2.4], target: [3.2, 0.0, 0] },
+      special:    { pos: [4.8, 2.4, 5.4], target: [0, 0.4, 0] }
+    };
+
+    function createCessna3D() {
+      const root = new THREE.Group();
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 });
+      const blueMat  = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.15 });
+      const redMat   = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.6 });
+      const darkMat  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      const highlightMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.55, roughness: 0.28 });
+      const surfaceMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.15 });
+
+      const fuselageGroup = new THREE.Group();
+      const bodyGeo = new THREE.CylinderGeometry(0.55, 0.42, 5.2, 20);
+      bodyGeo.rotateZ(Math.PI / 2);
+      fuselageGroup.add(new THREE.Mesh(bodyGeo, whiteMat));
+
+      const cargoGroup = new THREE.Group();
+      const cargoGeo = new THREE.CylinderGeometry(0.50, 0.44, 1.55, 18);
+      cargoGeo.rotateZ(Math.PI / 2);
+      const cargoBay = new THREE.Mesh(cargoGeo, whiteMat);
+      cargoBay.position.set(-1.35, -0.02, 0);
+      cargoGroup.add(cargoBay);
+      fuselageGroup.add(cargoGroup);
+
+      const powerplantGroup = new THREE.Group();
+      const noseGeo = new THREE.SphereGeometry(0.54, 20, 16);
+      noseGeo.scale(1.15, 0.95, 0.98);
+      const nose = new THREE.Mesh(noseGeo, whiteMat);
+      nose.position.set(2.55, -0.02, 0);
+      powerplantGroup.add(nose);
+      fuselageGroup.add(powerplantGroup);
+
+      const stripeGeo = new THREE.CylinderGeometry(0.562, 0.562, 5.0, 20, 1, true, 0, Math.PI * 0.25);
+      stripeGeo.rotateZ(Math.PI / 2);
+      const stripe = new THREE.Mesh(stripeGeo, blueMat);
+      stripe.position.set(0.1, 0, 0);
+      fuselageGroup.add(stripe);
+
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.46, 0.92), glassMat);
+      canopy.position.set(0.65, 0.42, 0);
+      fuselageGroup.add(canopy);
+      root.add(fuselageGroup);
+
+      const wingGroup = new THREE.Group();
+      const mainWing = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 9.6), whiteMat);
+      mainWing.position.set(0.68, 0.78, 0);
+      wingGroup.add(mainWing);
+
+      const strutGeo = new THREE.CylinderGeometry(0.04, 0.04, 1.35, 8);
+      const strutL = new THREE.Mesh(strutGeo, darkMat);
+      strutL.position.set(0.55, 0.16, 1.75); strutL.rotation.x = 0.48;
+      const strutR = strutL.clone();
+      strutR.position.z = -1.75; strutR.rotation.x = -0.48;
+      wingGroup.add(strutL, strutR);
+
+      // Pivot Aileron Kiri (+Z) dan Kanan (-Z) di trailing edge luar sayap
+      const aileronLeftPivot = new THREE.Group();
+      aileronLeftPivot.position.set(0.15, 0.78, 3.35);
+      const aileronLeftMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 2.2), surfaceMat);
+      aileronLeftMesh.position.set(-0.17, 0, 0);
+      aileronLeftPivot.add(aileronLeftMesh);
+      wingGroup.add(aileronLeftPivot);
+
+      const aileronRightPivot = new THREE.Group();
+      aileronRightPivot.position.set(0.15, 0.78, -3.35);
+      const aileronRightMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 2.2), surfaceMat);
+      aileronRightMesh.position.set(-0.17, 0, 0);
+      aileronRightPivot.add(aileronRightMesh);
+      wingGroup.add(aileronRightPivot);
+      root.add(wingGroup);
+
+      const empennageGroup = new THREE.Group();
+      const vStab = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.45, 0.14), whiteMat);
+      vStab.position.set(-2.32, 0.72, 0); vStab.rotation.z = -0.22;
+      const vTip = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.25, 0.16), blueMat);
+      vTip.position.set(-2.52, 1.38, 0);
+      const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 3.1), whiteMat);
+      hStab.position.set(-2.38, 0.16, 0);
+      empennageGroup.add(vStab, vTip, hStab);
+
+      // Pivot Elevator (horizontal stabilizer trailing edge)
+      const elevatorPivot = new THREE.Group();
+      elevatorPivot.position.set(-2.64, 0.16, 0);
+      const elevatorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.08, 2.95), surfaceMat);
+      elevatorMesh.position.set(-0.15, 0, 0);
+      elevatorPivot.add(elevatorMesh);
+      empennageGroup.add(elevatorPivot);
+
+      // Pivot Rudder (vertical stabilizer trailing edge)
+      const rudderPivot = new THREE.Group();
+      rudderPivot.position.set(-2.72, 0.74, 0);
+      const rudderMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.28, 0.11), surfaceMat);
+      rudderMesh.position.set(-0.16, 0, 0);
+      rudderPivot.add(rudderMesh);
+      empennageGroup.add(rudderPivot);
+      root.add(empennageGroup);
+
+      const gearGroup = new THREE.Group();
+      const gearGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.85, 8);
+      const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.16, 14);
+      wheelGeo.rotateX(Math.PI / 2);
+      const noseStrut = new THREE.Mesh(gearGeo, darkMat); noseStrut.position.set(2.1, -0.78, 0);
+      const noseWheel = new THREE.Mesh(wheelGeo, darkMat); noseWheel.position.set(2.15, -1.16, 0);
+      const mainStrutL = new THREE.Mesh(gearGeo, darkMat); mainStrutL.position.set(-0.1, -0.78, 0.95); mainStrutL.rotation.x = -0.22;
+      const mainWheelL = new THREE.Mesh(wheelGeo, darkMat); mainWheelL.position.set(-0.1, -1.16, 1.05);
+      const mainStrutR = mainStrutL.clone(); mainStrutR.position.z = -0.95; mainStrutR.rotation.x = 0.22;
+      const mainWheelR = mainWheelL.clone(); mainWheelR.position.z = -1.05;
+      gearGroup.add(noseStrut, noseWheel, mainStrutL, mainWheelL, mainStrutR, mainWheelR);
+      root.add(gearGroup);
+
+      const propGroup = new THREE.Group();
+      propGroup.position.set(3.16, -0.02, 0);
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.35, 14).rotateZ(-Math.PI / 2), redMat);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.95, 0.18), darkMat);
+      propGroup.add(spinner, blade);
+      root.add(propGroup);
+
+      return {
+        root, propGroup,
+        parts: { fuselageGroup, cargoGroup, powerplantGroup, wingGroup, empennageGroup, gearGroup },
+        surfaces: { aileronLeftMesh, aileronRightMesh, elevatorMesh, rudderMesh },
+        pivots: { aileronLeftPivot, aileronRightPivot, elevatorPivot, rudderPivot },
+        materials: { whiteMat, blueMat, darkMat, surfaceMat, highlightMat }
+      };
+    }
+
+    function applyHighlight(model, stage) {
+      const { whiteMat, blueMat, darkMat, surfaceMat, highlightMat } = model.materials;
+      model.parts.wingGroup.traverse(m => { if (m.isMesh) m.material = whiteMat; });
+      model.parts.fuselageGroup.traverse(m => { if (m.isMesh && m.material === highlightMat) m.material = whiteMat; });
+      model.parts.cargoGroup.traverse(m => { if (m.isMesh) m.material = whiteMat; });
+      model.parts.powerplantGroup.traverse(m => { if (m.isMesh) m.material = whiteMat; });
+      model.parts.empennageGroup.traverse(m => { if (m.isMesh) m.material = whiteMat; });
+      model.parts.gearGroup.traverse(m => { if (m.isMesh) m.material = darkMat; });
+      model.propGroup.traverse(m => { if (m.isMesh && m.material === highlightMat) m.material = darkMat; });
+
+      model.surfaces.aileronLeftMesh.material = surfaceMat;
+      model.surfaces.aileronRightMesh.material = surfaceMat;
+      model.surfaces.elevatorMesh.material = surfaceMat;
+      model.surfaces.rudderMesh.material = surfaceMat;
+
+      if (stage === 'wing') model.parts.wingGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'aileron') {
+        model.surfaces.aileronLeftMesh.material = highlightMat;
+        model.surfaces.aileronRightMesh.material = highlightMat;
+      }
+      else if (stage === 'elevator') model.surfaces.elevatorMesh.material = highlightMat;
+      else if (stage === 'rudder') model.surfaces.rudderMesh.material = highlightMat;
+      else if (stage === 'fuselage') model.parts.fuselageGroup.traverse(m => { if (m.isMesh && m.material === whiteMat) m.material = highlightMat; });
+      else if (stage === 'empennage') model.parts.empennageGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'gear') model.parts.gearGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'cargo') model.parts.cargoGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'powerplant') model.parts.powerplantGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'propeller') model.propGroup.traverse(m => { if (m.isMesh) m.material = highlightMat; });
+      else if (stage === 'special') model.parts.wingGroup.traverse(m => { if (m.isMesh) m.material = blueMat; });
+    }
+
+    hosts.forEach(host => {
+      const stage = host.dataset.stage;
+      const scene = new THREE.Scene();
+      const w = host.clientWidth || 360;
+      const h = host.clientHeight || 230;
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      const preset = cameraPresets[stage] || cameraPresets.home;
+      camera.position.set(...preset.pos);
+      camera.lookAt(...preset.target);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      host.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      dirLight.position.set(6, 10, 8);
+      scene.add(dirLight);
+
+      const aircraft = createCessna3D();
+      aircraft.root.rotation.order = 'YXZ';
+      applyHighlight(aircraft, stage);
+      scene.add(aircraft.root);
+
+      let isDragging = false, prevX = 0, prevY = 0, rotY = 0.35, rotX = 0;
+      renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        rotY += (e.clientX - prevX) * 0.012;
+        rotX = Math.max(-0.5, Math.min(0.6, rotX + (e.clientY - prevY) * 0.009));
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+
+      scenes.push({ host, stage, scene, camera, renderer, aircraft, getRot: () => ({ rotX, rotY, isDragging }) });
+    });
+
+    // === 3D COCKPIT CESSNA 172S GARMIN G1000 ===
+    const cpHost = document.getElementById('cockpit-3d-host');
+    const cpScene = new THREE.Scene();
+    const cpCamera = new THREE.PerspectiveCamera(58, (cpHost.clientWidth || 500) / 315, 0.1, 100);
+    const defaultCamPos = new THREE.Vector3(0, 0.35, 3.3);
+    const defaultCamTarget = new THREE.Vector3(0, 0.15, -1.2);
+    cpCamera.position.copy(defaultCamPos);
+
+    const cpRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    cpRenderer.setSize(cpHost.clientWidth || 500, 315);
+    cpRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    cpHost.appendChild(cpRenderer.domElement);
+
+    cpScene.add(new THREE.AmbientLight(0xffffff, 1.45));
+    const cpDirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    cpDirLight.position.set(1.5, 4.0, 4.5);
+    cpScene.add(cpDirLight);
+
+    const cpGroup = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 });
+    const pedestalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5 });
+    const bezelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45 });
+    const pfdMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.45 });
+    const mfdMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, emissive: 0x0f766e, emissiveIntensity: 0.45 });
+    const audioMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, emissive: 0xeab308, emissiveIntensity: 0.25 });
+    const standbyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
+    const yokeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+    const throttleMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
+    const switchMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+    const pedalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.2, roughness: 0.45 });
+
+    const cockpitMeshes = {
+      pfd: [], audio: [], mfd: [], standby: [], yoke: [], throttle: [], switches: [], flaps: [], rudder: []
+    };
+
+    function addBorderedMesh(parent, geo, mat, key) {
+      const mesh = new THREE.Mesh(geo, mat);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+      mesh.add(edges);
+      if (key) {
+        mesh.userData.cockpitKey = key;
+        mesh.userData.origMat = mat;
+        cockpitMeshes[key].push(mesh);
+      }
+      parent.add(mesh);
+      return mesh;
+    }
+
+    const dash = addBorderedMesh(cpGroup, new THREE.BoxGeometry(4.4, 1.25, 0.25), dashMat, null);
+    dash.position.set(0, 0.35, -1.2);
+
+    const pedestal = addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.92, 0.72, 1.15), pedestalMat, 'throttle');
+    pedestal.position.set(0, -0.72, -0.62);
+
+    addBorderedMesh(cpGroup, new THREE.BoxGeometry(1.42, 0.92, 0.08), pfdMat, 'pfd').position.set(-1.18, 0.48, -1.04);
+    addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.45, 0.68, 0.08), audioMat, 'audio').position.set(0, 0.56, -1.04);
+    addBorderedMesh(cpGroup, new THREE.BoxGeometry(1.42, 0.92, 0.08), mfdMat, 'mfd').position.set(1.18, 0.48, -1.04);
+
+    [-0.36, 0, 0.36].forEach(x => {
+      const st = addBorderedMesh(cpGroup, new THREE.CylinderGeometry(0.13, 0.13, 0.08, 16).rotateX(Math.PI / 2), standbyMat, 'standby');
+      st.position.set(x, -0.02, -1.03);
+    });
+
+    addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.95, 0.22, 0.12), switchMat, 'switches').position.set(-1.25, -0.14, -1.02);
+    addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.75, 0.22, 0.14), bezelMat, 'flaps').position.set(1.15, -0.14, -1.02);
+
+    [-1.08, 1.08].forEach(x => {
+      const yoke = new THREE.Group();
+      addBorderedMesh(yoke, new THREE.CylinderGeometry(0.065, 0.065, 0.72, 12).rotateX(Math.PI / 2), yokeMat, null).position.set(0, 0, 0.42);
+      addBorderedMesh(yoke, new THREE.BoxGeometry(0.82, 0.13, 0.13), yokeMat, null).position.set(0, 0.02, 0.78);
+      yoke.position.set(x, -0.34, -0.78);
+      yoke.traverse(m => {
+        if (m.isMesh) {
+          m.userData.cockpitKey = 'yoke';
+          m.userData.origMat = m.material;
+          cockpitMeshes.yoke.push(m);
+        }
+      });
+      cpGroup.add(yoke);
+    });
+
+    const quad = addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.5, 0.36, 0.34), bezelMat, 'throttle');
+    quad.position.set(0, -0.44, -0.76);
+    const lever = addBorderedMesh(cpGroup, new THREE.CylinderGeometry(0.035, 0.035, 0.26, 8), throttleMat, 'throttle');
+    lever.position.set(0.08, -0.22, -0.76);
+
+    [-1.12, -0.82, 0.82, 1.12].forEach(x => {
+      const pedal = addBorderedMesh(cpGroup, new THREE.BoxGeometry(0.22, 0.18, 0.34), pedalMat, 'rudder');
+      pedal.position.set(x, -0.95, -0.25);
+      pedal.rotation.x = -0.35;
+    });
+
+    const focusRingMat = new THREE.MeshBasicMaterial({ color: 0xd97706, wireframe: false });
+    const focusRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.028, 10, 28), focusRingMat);
+    focusRing.visible = false;
+    cpScene.add(focusRing);
+
+    const cockpitFocusTargets = {
+      intro:    { pos: [0, 0.35, 3.3], target: [0, 0.15, -1.2], ring: null },
+      pfd:      { pos: [-0.95, 0.45, 2.25], target: [-1.18, 0.48, -1.04], ring: [-1.18, 0.48, -0.92] },
+      audio:    { pos: [0, 0.52, 2.15], target: [0, 0.56, -1.04], ring: [0, 0.56, -0.92] },
+      mfd:      { pos: [0.95, 0.45, 2.25], target: [1.18, 0.48, -1.04], ring: [1.18, 0.48, -0.92] },
+      standby:  { pos: [0, 0.05, 2.15], target: [0, -0.02, -1.03], ring: [0, -0.02, -0.9] },
+      yoke:     { pos: [-0.55, -0.1, 2.55], target: [-1.08, -0.32, -0.1], ring: [-1.08, -0.32, 0.05] },
+      throttle: { pos: [0, -0.22, 2.35], target: [0, -0.52, -0.72], ring: [0, -0.36, -0.52] },
+      switches: { pos: [-1.0, 0.0, 2.25], target: [-1.25, -0.14, -1.02], ring: [-1.25, -0.14, -0.88] },
+      flaps:    { pos: [0.95, 0.0, 2.25], target: [1.15, -0.14, -1.02], ring: [1.15, -0.14, -0.88] },
+      rudder:   { pos: [-0.5, -0.55, 2.3], target: [-0.95, -0.95, -0.25], ring: [-0.95, -0.95, -0.05] }
+    };
+
+    const cpHighlightMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 1.05,
+      roughness: 0.25
+    });
+
+    let desiredCamPos = defaultCamPos.clone();
+    let desiredCamTarget = defaultCamTarget.clone();
+    let currentCamTarget = defaultCamTarget.clone();
+
+    window.highlightCockpit3D = function(key) {
+      Object.values(cockpitMeshes).forEach(list => {
+        list.forEach(m => { if (m.userData.origMat) m.material = m.userData.origMat; });
+      });
+      const targetList = cockpitMeshes[key];
+      if (targetList) targetList.forEach(m => { m.material = cpHighlightMat; });
+
+      const preset = cockpitFocusTargets[key] || cockpitFocusTargets.intro;
+      desiredCamPos.set(...preset.pos);
+      desiredCamTarget.set(...preset.target);
+
+      if (preset.ring) {
+        focusRing.visible = true;
+        focusRing.position.set(...preset.ring);
+      } else {
+        focusRing.visible = false;
+      }
+    };
+
+    cpScene.add(cpGroup);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let cpDrag = false, cpPrevX = 0, cpPrevY = 0, cpRotY = 0, cpRotX = 0, downX = 0, downY = 0;
+
+    cpRenderer.domElement.addEventListener('pointerdown', e => {
+      cpDrag = true; cpPrevX = downX = e.clientX; cpPrevY = downY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!cpDrag) return;
+      cpRotY = Math.max(-0.55, Math.min(0.55, cpRotY + (e.clientX - cpPrevX) * 0.004));
+      cpRotX = Math.max(-0.28, Math.min(0.28, cpRotX + (e.clientY - cpPrevY) * 0.003));
+      cpPrevX = e.clientX; cpPrevY = e.clientY;
+    });
+    window.addEventListener('pointerup', e => {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (cpDrag && moved < 7) {
+        const rect = cpRenderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, cpCamera);
+        const hits = raycaster.intersectObjects(cpGroup.children, true);
+        const hit = hits.find(h => h.object.userData && h.object.userData.cockpitKey);
+        if (hit && window.selectCockpit) window.selectCockpit(hit.object.userData.cockpitKey);
+      }
+      cpDrag = false;
+    });
+
+    window.addEventListener('resize', () => {
+      scenes.forEach(({ host, camera, renderer }) => {
+        const w = host.clientWidth || 360; const h = host.clientHeight || 230;
+        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+      });
+      const cw = cpHost.clientWidth || 500;
+      cpCamera.aspect = cw / 315; cpCamera.updateProjectionMatrix(); cpRenderer.setSize(cw, 315);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const now = performance.now();
+      const maneuverActive = activeManeuver.mode && now < activeManeuver.until;
+      if (!maneuverActive) activeManeuver.mode = null;
+
+      scenes.forEach(({ host, stage, scene, camera, renderer, aircraft, getRot }) => {
+        if (!host.offsetParent) return;
+        const { rotX, rotY, isDragging } = getRot();
+        aircraft.propGroup.rotation.x += 0.45;
+        aircraft.root.position.y = Math.sin(t * 2.2) * 0.08;
+
+        aircraft.root.rotation.order = 'YXZ';
+        let targetRoll = 0;
+        let targetPitch = 0;
+        let targetYaw = isDragging ? rotY : rotY + Math.sin(t * 0.6) * 0.18;
+
+        let aileronLDef = 0; // + = naik, - = turun (rotasi Z)
+        let aileronRDef = 0;
+        let elevatorDef = 0;  // + = naik, - = turun (rotasi Z)
+        let rudderDef = 0;    // + = kiri, - = kanan (rotasi Y)
+
+        if (maneuverActive && (stage === 'aileron' || stage === 'elevator' || stage === 'rudder')) {
+          const pulse = Math.sin(Math.min(1, (activeManeuver.until - now) / 2400) * Math.PI);
+
+          if (stage === 'aileron') {
+            if (activeManeuver.mode === 'roll-left') {
+              targetRoll = -0.72 * pulse;
+              aileronLDef =  0.65 * pulse; // kiri naik
+              aileronRDef = -0.65 * pulse; // kanan turun
+            }
+            if (activeManeuver.mode === 'roll-right') {
+              targetRoll =  0.72 * pulse;
+              aileronLDef = -0.65 * pulse; // kiri turun
+              aileronRDef =  0.65 * pulse; // kanan naik
+            }
+          }
+         if (stage === 'elevator') {
+            if (activeManeuver.mode === 'pitch-up') {
+              targetPitch =  0.42 * pulse;
+              elevatorDef = -0.65 * pulse; // trailing edge NAIK (+Y) -> pitch up
+            }
+            if (activeManeuver.mode === 'pitch-down') {
+              targetPitch = -0.42 * pulse;
+              elevatorDef =  0.65 * pulse; // trailing edge TURUN (-Y) -> pitch down
+            }
+          }
+          if (stage === 'rudder') {
+            if (activeManeuver.mode === 'yaw-left') {
+              targetYaw = rotY + 0.55 * pulse;
+              rudderDef = -0.65 * pulse; // rudder deflects LEFT (-Z) -> yaw left
+            }
+            if (activeManeuver.mode === 'yaw-right') {
+              targetYaw = rotY - 0.55 * pulse;
+              rudderDef =  0.65 * pulse; // rudder deflects RIGHT (+Z) -> yaw right
+            }
+          }
+        }
+
+        aircraft.root.rotation.x += (targetRoll  - aircraft.root.rotation.x) * 0.14;
+        aircraft.root.rotation.z += (targetPitch - aircraft.root.rotation.z) * 0.14;
+        aircraft.root.rotation.y += (targetYaw   - aircraft.root.rotation.y) * 0.14;
+
+        aircraft.pivots.aileronLeftPivot.rotation.z  += (aileronLDef - aircraft.pivots.aileronLeftPivot.rotation.z) * 0.18;
+        aircraft.pivots.aileronRightPivot.rotation.z += (aileronRDef - aircraft.pivots.aileronRightPivot.rotation.z) * 0.18;
+        aircraft.pivots.elevatorPivot.rotation.z     += (elevatorDef - aircraft.pivots.elevatorPivot.rotation.z) * 0.18;
+        aircraft.pivots.rudderPivot.rotation.y       += (rudderDef   - aircraft.pivots.rudderPivot.rotation.y) * 0.18;
+
+        renderer.render(scene, camera);
+      });
+
+      if (cpHost.offsetParent) {
+        cpCamera.position.lerp(desiredCamPos, 0.08);
+        currentCamTarget.lerp(desiredCamTarget, 0.08);
+        cpCamera.lookAt(currentCamTarget);
+
+        cpGroup.rotation.y = cpRotY + Math.sin(t * 0.45) * 0.04;
+        cpGroup.rotation.x = cpRotX;
+
+        if (focusRing.visible) {
+          const s = 1 + Math.sin(t * 5) * 0.14;
+          focusRing.scale.set(s, s, 1);
+        }
+        cpRenderer.render(cpScene, cpCamera);
+      }
+    }
+    animate();
+  </script>
+
+  <script>
+    const cockpitOrder = ['intro', 'pfd', 'audio', 'mfd', 'standby', 'yoke', 'throttle', 'switches', 'flaps', 'rudder'];
+    let currentCockpitKey = 'intro';
+    let specialLoadingTimeouts = [];
+
+    function triggerManeuver(mode, btnEl) {
+      document.querySelectorAll('.btn-control.active-maneuver').forEach(b => b.classList.remove('active-maneuver'));
+      if (btnEl) btnEl.classList.add('active-maneuver');
+
+      if (window.setAircraftManeuver) window.setAircraftManeuver(mode, 2400);
+
+      const labels = {
+        'roll-left':  { el: 'status-aileron', text: 'Roll Left: Aileron kiri NAIK, kanan TURUN (Yoke kiri)' },
+        'roll-right': { el: 'status-aileron', text: 'Roll Right: Aileron kiri TURUN, kanan NAIK (Yoke kanan)' },
+        'pitch-up':   { el: 'status-elevator', text: 'Pitch Up: Elevator NAIK → hidung terangkat (Yoke pull)' },
+        'pitch-down': { el: 'status-elevator', text: 'Pitch Down: Elevator TURUN → hidung turun (Yoke push)' },
+        'yaw-left':   { el: 'status-rudder', text: 'Yaw Left: Rudder KIRI → hidung belok kiri (Pedal kiri)' },
+        'yaw-right':  { el: 'status-rudder', text: 'Yaw Right: Rudder KANAN → hidung belok kanan (Pedal kanan)' }
+      };
+
+      const info = labels[mode];
+      if (info) document.getElementById(info.el).textContent = info.text;
+    }
+
+    const cockpitData = {
+      intro:    { banner: 'Semua Panel G1000', pos: 'Tengah Kokpit', step: 'Cockpit Tour • Pengenalan Garmin G1000', icon: '✈️', location: 'Lokasi di 3D: Pandangan penuh panel depan & pedestal Cessna 172S', title: 'Apa Itu Kokpit Garmin G1000?', desc: 'Sistem layar digital <b>Garmin G1000</b> merangkum kecepatan, ketinggian, GPS, cuaca, dan kondisi mesin.' },
+      pfd:      { banner: 'G1000 PFD (Menyala Kuning)', pos: 'Layar Kiri Atas', step: 'Komponen 1 dari 9', icon: '🖥️', location: 'Lokasi di 3D: Layar biru besar di sisi KIRI panel utama', title: 'Garmin G1000 PFD', desc: 'Layar utama untuk <i>attitude indicator</i>, <i>airspeed</i>, <i>altitude</i>, dan kompas arah.' },
+      audio:    { banner: 'GMA 1347 Audio Panel', pos: 'Tengah Atas', step: 'Komponen 2 dari 9', icon: '🎙️', location: 'Lokasi di 3D: Panel vertikal di TENGAH antara PFD & MFD', title: 'GMA 1347 Audio Panel', desc: 'Mengatur frekuensi radio ATC, volume headset, dan intercom kabin.' },
+      mfd:      { banner: 'G1000 MFD (Menyala Kuning)', pos: 'Layar Kanan Atas', step: 'Komponen 3 dari 9', icon: '🗺️', location: 'Lokasi di 3D: Layar hijau/peta besar di sisi KANAN panel utama', title: 'Garmin G1000 MFD', desc: 'Menampilkan peta GPS, rute, cuaca, serta pemantauan mesin dan bahan bakar.' },
+      standby:  { banner: 'Standby Instruments', pos: 'Bawah Tengah Panel', step: 'Komponen 4 dari 9', icon: '🧭', location: 'Lokasi di 3D: Tiga lingkaran cadangan di BAWAH panel audio tengah', title: 'Standby Instruments', desc: 'Instrumen cadangan analog bila layar digital mengalami gangguan.' },
+      yoke:     { banner: 'Control Yoke (Kemudi)', pos: 'Kiri & Kanan Depan', step: 'Komponen 5 dari 9', icon: '🎮', location: 'Lokasi di 3D: Dua kemudi di KIRI & KANAN depan panel', title: 'Control Yoke', desc: 'Diputar untuk <i>roll</i>, ditarik untuk <i>pitch up</i>, dan didorong untuk <i>pitch down</i>.' },
+      throttle: { banner: 'Throttle & Pedestal', pos: 'Tengah Bawah', step: 'Komponen 6 dari 9', icon: '🎚️', location: 'Lokasi di 3D: Pedestal & tuas merah di TENGAH bawah', title: 'Throttle & Mixture Quadrant', desc: 'Tuas tenaga mesin dan campuran bahan bakar-udara.' },
+      switches: { banner: 'Master Switches', pos: 'Kiri Bawah Panel', step: 'Komponen 7 dari 9', icon: '⚡', location: 'Lokasi di 3D: Saklar biru di KIRI BAWAH panel', title: 'Master Switches & Avionics', desc: 'Saklar kelistrikan utama, lampu pesawat, dan daya avionik.' },
+      flaps:    { banner: 'Flaps & Pitch Trim', pos: 'Kanan Bawah Panel', step: 'Komponen 8 dari 9', icon: '📐', location: 'Lokasi di 3D: Panel kontrol di KANAN BAWAH panel utama', title: 'Flaps Lever & Pitch Trim Wheel', desc: 'Sirip tambahan sayap dan roda trim keseimbangan.' },
+      rudder:   { banner: 'Rudder Pedals', pos: 'Lantai Bawah Kaki', step: 'Komponen 9 dari 9', icon: '🦶', location: 'Lokasi di 3D: Empat pedal di LANTAI BAWAH kiri & kanan', title: 'Rudder Pedals', desc: 'Menggerakkan <i>rudder</i> di udara serta kemudi roda depan dan rem di darat.' }
+    };
+
+    window.selectCockpit = function(key) {
+      currentCockpitKey = key;
+      document.querySelectorAll('.chip-btn.selected').forEach(x => x.classList.remove('selected'));
+      const chip = document.getElementById('chip-' + key);
+      if (chip) chip.classList.add('selected');
+
+      const data = cockpitData[key];
+      document.getElementById('cockpit-banner-name').textContent = data.banner;
+      document.getElementById('cockpit-banner-pos').textContent = data.pos;
+      document.getElementById('cp-info-step').textContent = data.step;
+      document.getElementById('cp-info-icon').textContent = data.icon;
+      document.getElementById('cp-info-title').textContent = data.title;
+      document.getElementById('cp-info-location').textContent = data.location;
+      document.getElementById('cp-info-desc').innerHTML = data.desc;
+
+      if (window.highlightCockpit3D) window.highlightCockpit3D(key);
+
+      const idx = cockpitOrder.indexOf(key);
+      document.getElementById('cp-next-btn').textContent = idx === cockpitOrder.length - 1 ? 'Selesai Cockpit Tour →' : 'Komponen Berikutnya →';
+      openModal('modal-cockpit-info');
+    };
+
+    function nextCockpitStep() {
+      const idx = cockpitOrder.indexOf(currentCockpitKey);
+      if (idx >= 0 && idx < cockpitOrder.length - 1) window.selectCockpit(cockpitOrder[idx + 1]);
+      else openFinalQuestion();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); document.body.classList.add('modal-open'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      if (!document.querySelector('.modal-overlay.active')) document.body.classList.remove('modal-open');
+    }
+
+    function goToWing() { showScreen('screen-wing'); setTimeout(() => openModal('modal-wing'), 400); }
+    function goToAileron() { closeModal('modal-wing'); showScreen('screen-aileron'); }
+    function goToFuselage() { closeModal('modal-aileron'); showScreen('screen-fuselage'); setTimeout(() => openModal('modal-fuselage'), 400); }
+    function goToEmpennage() { closeModal('modal-fuselage'); showScreen('screen-empennage'); setTimeout(() => openModal('modal-empennage'), 400); }
+    function goToElevator() { closeModal('modal-empennage'); showScreen('screen-elevator'); }
+    function goToRudder() { closeModal('modal-elevator'); showScreen('screen-rudder'); }
+    function goToGear() { closeModal('modal-rudder'); showScreen('screen-gear'); setTimeout(() => openModal('modal-gear'), 400); }
+    function goToCargo() { closeModal('modal-gear'); showScreen('screen-cargo'); setTimeout(() => openModal('modal-cargo'), 400); }
+    function goToPowerplant() { closeModal('modal-cargo'); showScreen('screen-powerplant'); setTimeout(() => openModal('modal-powerplant'), 400); }
+    function goToPropeller() { closeModal('modal-powerplant'); showScreen('screen-propeller'); setTimeout(() => openModal('modal-propeller'), 400); }
+
+    function goToCockpit() {
+      closeModal('modal-propeller');
+      document.body.classList.remove('theme-aviation');
+      document.body.classList.add('theme-cockpit');
+      showScreen('screen-cockpit');
+      setTimeout(() => window.selectCockpit('intro'), 350);
+    }
+
+    function openFinalQuestion() { closeModal('modal-cockpit-info'); openModal('modal-confirm'); }
+    function giveUp() { closeModal('modal-confirm'); openModal('modal-end'); }
+
+    function setLoadingProgress(pct) {
+      document.getElementById('special-progress-fill').style.width = pct + '%';
+      document.getElementById('special-percent').textContent = pct + '%';
+    }
+
+    function startSpecialWithLoading() {
+      closeModal('modal-confirm');
+      specialLoadingTimeouts.forEach(id => clearTimeout(id));
+      specialLoadingTimeouts = [];
+
+      const overlay = document.getElementById('loading-special');
+      setLoadingProgress(0);
+      overlay.classList.add('active');
+
+      const steps = [
+        { delay: 250,  pct: 18 },
+        { delay: 750,  pct: 36 },
+        { delay: 1350, pct: 50 },
+        { delay: 2850, pct: 68 },
+        { delay: 3500, pct: 81 },
+        { delay: 4200, pct: 90 },
+        { delay: 6200, pct: 95 },
+        { delay: 8400, pct: 98 },
+        { delay: 9800, pct: 100 },
+        { delay: 10300, done: true }
+      ];
+
+      steps.forEach(step => {
+        const timerId = setTimeout(() => {
+          if (step.done) finishSpecialLoading();
+          else setLoadingProgress(step.pct);
+        }, step.delay);
+        specialLoadingTimeouts.push(timerId);
+      });
+    }
+
+    function finishSpecialLoading() {
+      specialLoadingTimeouts.forEach(id => clearTimeout(id));
+      specialLoadingTimeouts = [];
+      document.getElementById('loading-special').classList.remove('active');
+      document.body.classList.remove('theme-aviation', 'theme-cockpit');
+      document.body.classList.add('theme-special');
+      showScreen('screen-special');
+      setTimeout(() => openModal('modal-loopy'), 350);
+    }
+  </script>
+</body>
+</html>

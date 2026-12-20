@@ -997,13 +997,14 @@ body.theme-cockpit #modal-end .btn-gray {
       <p class="center-text" style="color:#6d3b47; margin-bottom: 18px;">Halaman selanjutnya siap kita lanjutin kapan aja ✨</p>
       <button class="btn btn-hide-exp" onclick="hideExplanation('modal-loopy')">HIDE EXPLANATION</button>
       <button class="btn btn-pink" onclick="closeModal('modal-loopy')">Tutup</button>
+      <button class="btn btn-gray" id="btn-toggle-bgm" onclick="toggleSpecialBgm()" style="margin-bottom:8px;">🔊 Mute Lagu</button>
     </div>
   </div>
 
   <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
     SHOW EXPLANATION
   </button>
-
+<audio id="special-bgm" src="./SONG.mp3" preload="auto" loop></audio>
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
@@ -1723,15 +1724,54 @@ body.theme-cockpit #modal-end .btn-gray {
       });
     }
 
-    function finishSpecialLoading() {
-      specialLoadingTimeouts.forEach(id => clearTimeout(id));
-      specialLoadingTimeouts = [];
-      document.getElementById('loading-special').classList.remove('active');
-      document.body.classList.remove('theme-aviation', 'theme-cockpit');
-      document.body.classList.add('theme-special');
-      showScreen('screen-special');
-      setTimeout(() => openModal('modal-loopy'), 350);
-    }
+    let isBgmMuted = false;
+
+function playSpecialBgm() {
+  const bgm = document.getElementById('special-bgm');
+  const btn = document.getElementById('btn-toggle-bgm');
+  if (!bgm) return;
+
+  bgm.currentTime = 0;
+  bgm.volume = 0.85;
+  bgm.muted = false;
+  isBgmMuted = false;
+
+  bgm.play().then(() => {
+    if (btn) btn.textContent = '🔊 Mute Lagu';
+  }).catch(() => {
+    if (btn) btn.textContent = '▶️ Putar Lagu';
+  });
+}
+
+function toggleSpecialBgm() {
+  const bgm = document.getElementById('special-bgm');
+  const btn = document.getElementById('btn-toggle-bgm');
+  if (!bgm) return;
+
+  if (bgm.paused) {
+    bgm.muted = false;
+    isBgmMuted = false;
+    bgm.play().then(() => {
+      if (btn) btn.textContent = '🔊 Mute Lagu';
+    }).catch(() => {});
+    return;
+  }
+
+  isBgmMuted = !isBgmMuted;
+  bgm.muted = isBgmMuted;
+  if (btn) btn.textContent = isBgmMuted ? '🔇 Unmute Lagu' : '🔊 Mute Lagu';
+}
+
+function finishSpecialLoading() {
+  specialLoadingTimeouts.forEach(id => clearTimeout(id));
+  specialLoadingTimeouts = [];
+  document.getElementById('loading-special').classList.remove('active');
+  document.body.classList.remove('theme-aviation', 'theme-cockpit');
+  document.body.classList.add('theme-special');
+  showScreen('screen-special');
+  playSpecialBgm();
+  setTimeout(() => openModal('modal-loopy'), 350);
+}
   </script>
 </body>
 </html>

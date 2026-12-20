@@ -583,6 +583,68 @@ body.theme-cockpit #modal-end .btn-gray {
   background: #334155;
   color: #f8fafc;
 }
+    .bgm-fab {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-size: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+  z-index: 260;
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.bgm-fab.visible { display: inline-flex; }
+.bgm-fab:active { transform: scale(0.94); }
+
+body.special-clean-mode #screen-special .card { display: none; }
+body.special-clean-mode .modal-overlay {
+  align-items: center;
+  justify-content: center;
+  background: rgba(74, 28, 64, 0.22);
+  pointer-events: auto;
+}
+body.special-clean-mode .modal-box {
+  max-width: 390px;
+  max-height: 85vh;
+  margin: 0 auto;
+}
+.gate-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.loopy-gif-slot {
+  width: 100%;
+  min-height: 150px;
+  border-radius: 16px;
+  border: 2px dashed #ff9ebb;
+  background: #fff0f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b5174b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.loopy-gif-slot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
   </style>
 </head>
 <body class="theme-aviation">
@@ -997,14 +1059,46 @@ body.theme-cockpit #modal-end .btn-gray {
       <p class="center-text" style="color:#6d3b47; margin-bottom: 18px;">Halaman selanjutnya siap kita lanjutin kapan aja ✨</p>
       <button class="btn btn-hide-exp" onclick="hideExplanation('modal-loopy')">HIDE EXPLANATION</button>
       <button class="btn btn-pink" onclick="closeModal('modal-loopy')">Tutup</button>
-      <button class="btn btn-gray" id="btn-toggle-bgm" onclick="toggleSpecialBgm()" style="margin-bottom:8px;">🔊 Mute Lagu</button>
     </div>
   </div>
+<div class="modal-overlay" id="modal-special-gate">
+  <div class="modal-box special-box">
+    <div class="modal-icon">✨</div>
+    <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:6px;">
+      Klik "OK" untuk lanjut atau "QUIT" untuk mengakhiri sekarang
+    </p>
+    <div class="gate-actions">
+      <button class="btn btn-pink" onclick="confirmSpecialGateOk()">OK</button>
+      <button class="btn btn-gray" onclick="confirmSpecialGateQuit()">QUIT</button>
+    </div>
+  </div>
+</div>
 
+<div class="modal-overlay" id="modal-special-quit">
+  <div class="modal-box special-box">
+    <div class="modal-icon">👋💖</div>
+    <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:14px;">
+      Terimakasih telah explore sampai disini, sampai bertemu nanti yaa, byebyee!!
+    </p>
+    <button class="btn btn-gray" onclick="location.reload()">Ulangi dari Awal</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-loopy">
+  <div class="modal-box special-box">
+    <div class="modal-icon">💖🩺</div>
+    <h2>HAIII BU DOKTER LOOPYYY</h2>
+    <div class="loopy-gif-slot" id="loopy-gif-slot">
+      <span>Slot animasi GIF (akan kita pasang di tahap berikutnya)</span>
+    </div>
+    <button class="btn btn-pink" onclick="closeSpecialFlow()">Tutup</button>
+  </div>
+</div>
   <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
     SHOW EXPLANATION
   </button>
 <audio id="special-bgm" src="./SONG.mp3" preload="auto" loop></audio>
+  <button class="bgm-fab" id="btn-toggle-bgm" onclick="toggleSpecialBgm()" aria-label="Mute atau putar lagu">🔊</button>
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
@@ -1726,52 +1820,73 @@ body.theme-cockpit #modal-end .btn-gray {
 
     let isBgmMuted = false;
 
-function playSpecialBgm() {
-  const bgm = document.getElementById('special-bgm');
-  const btn = document.getElementById('btn-toggle-bgm');
-  if (!bgm) return;
+    function setBgmFabVisible(show) {
+      const btn = document.getElementById('btn-toggle-bgm');
+      if (btn) btn.classList.toggle('visible', Boolean(show));
+    }
 
-  bgm.currentTime = 0;
-  bgm.volume = 0.85;
-  bgm.muted = false;
-  isBgmMuted = false;
+    function syncBgmIcon() {
+      const bgm = document.getElementById('special-bgm');
+      const btn = document.getElementById('btn-toggle-bgm');
+      if (!bgm || !btn) return;
+      if (bgm.paused) btn.textContent = '▶️';
+      else btn.textContent = bgm.muted ? '🔇' : '🔊';
+    }
 
-  bgm.play().then(() => {
-    if (btn) btn.textContent = '🔊 Mute Lagu';
-  }).catch(() => {
-    if (btn) btn.textContent = '▶️ Putar Lagu';
-  });
-}
+    function playSpecialBgm() {
+      const bgm = document.getElementById('special-bgm');
+      if (!bgm) return;
 
-function toggleSpecialBgm() {
-  const bgm = document.getElementById('special-bgm');
-  const btn = document.getElementById('btn-toggle-bgm');
-  if (!bgm) return;
+      bgm.currentTime = 0;
+      bgm.volume = 0.85;
+      bgm.muted = false;
+      isBgmMuted = false;
 
-  if (bgm.paused) {
-    bgm.muted = false;
-    isBgmMuted = false;
-    bgm.play().then(() => {
-      if (btn) btn.textContent = '🔊 Mute Lagu';
-    }).catch(() => {});
-    return;
-  }
+      bgm.play().then(syncBgmIcon).catch(syncBgmIcon);
+    }
 
-  isBgmMuted = !isBgmMuted;
-  bgm.muted = isBgmMuted;
-  if (btn) btn.textContent = isBgmMuted ? '🔇 Unmute Lagu' : '🔊 Mute Lagu';
-}
+    function toggleSpecialBgm() {
+      const bgm = document.getElementById('special-bgm');
+      if (!bgm) return;
 
-function finishSpecialLoading() {
-  specialLoadingTimeouts.forEach(id => clearTimeout(id));
-  specialLoadingTimeouts = [];
-  document.getElementById('loading-special').classList.remove('active');
-  document.body.classList.remove('theme-aviation', 'theme-cockpit');
-  document.body.classList.add('theme-special');
-  showScreen('screen-special');
-  playSpecialBgm();
-  setTimeout(() => openModal('modal-loopy'), 350);
-}
+      if (bgm.paused) {
+        bgm.muted = false;
+        isBgmMuted = false;
+        bgm.play().then(syncBgmIcon).catch(syncBgmIcon);
+        return;
+      }
+
+      isBgmMuted = !isBgmMuted;
+      bgm.muted = isBgmMuted;
+      syncBgmIcon();
+    }
+
+    function finishSpecialLoading() {
+      specialLoadingTimeouts.forEach(id => clearTimeout(id));
+      specialLoadingTimeouts = [];
+      document.getElementById('loading-special').classList.remove('active');
+      document.body.classList.remove('theme-aviation', 'theme-cockpit');
+      document.body.classList.add('theme-special', 'special-clean-mode');
+      showScreen('screen-special');
+      setBgmFabVisible(true);
+      playSpecialBgm();
+      openModal('modal-special-gate');
+    }
+
+    function confirmSpecialGateOk() {
+      closeModal('modal-special-gate');
+      openModal('modal-loopy');
+    }
+
+    function confirmSpecialGateQuit() {
+      closeModal('modal-special-gate');
+      openModal('modal-special-quit');
+    }
+
+    function closeSpecialFlow() {
+      closeModal('modal-loopy');
+      openModal('modal-special-gate');
+    }
   </script>
 </body>
 </html>

@@ -645,6 +645,46 @@ body.special-clean-mode .modal-box {
   display: block;
   object-fit: cover;
 }
+   body.special-clean-mode #modal-loopy .modal-box.polaroid-box {
+  background: #fffdf9;
+  color: #2b2128;
+  width: min(360px, 90vw);
+  max-width: 360px;
+  padding: 16px 16px 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 54px rgba(45, 16, 39, 0.36);
+  transform: rotate(-1.5deg);
+  text-align: center;
+}
+
+.polaroid-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #fff0f5;
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #f3dce5;
+}
+
+.polaroid-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-caption {
+  margin-top: 20px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #b5174b;
+  line-height: 1.35;
+} 
   </style>
 </head>
 <body class="theme-aviation">
@@ -1052,15 +1092,14 @@ body.special-clean-mode .modal-box {
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal-loopy">
-    <div class="modal-box special-box">
-      <div class="modal-icon">💖🩺</div>
-      <h2>HAIII BU DOKTER LOOPYYYY</h2>
-      <p class="center-text" style="color:#6d3b47; margin-bottom: 18px;">Halaman selanjutnya siap kita lanjutin kapan aja ✨</p>
-      <button class="btn btn-hide-exp" onclick="hideExplanation('modal-loopy')">HIDE EXPLANATION</button>
-      <button class="btn btn-pink" onclick="closeModal('modal-loopy')">Tutup</button>
+ <div class="modal-overlay active" id="modal-loopy">
+  <div class="modal-box polaroid-box">
+    <div class="polaroid-photo">
+      <img src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
     </div>
+    <div class="polaroid-caption">HAIII BU DOKTER LOOPYYYY</div>
   </div>
+</div>
 <div class="modal-overlay" id="modal-special-gate">
   <div class="modal-box special-box">
     <div class="modal-icon">✨</div>

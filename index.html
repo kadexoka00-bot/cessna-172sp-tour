@@ -766,6 +766,44 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
   align-items: center;
   justify-content: center;
 }
+  .polaroid-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(360px, 90vw);
+}
+
+.polaroid-dock.visible {
+  display: grid;
+}
+
+.polaroid-nav-btn {
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 253, 249, 0.96);
+  color: #4a1c40;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(45, 16, 39, 0.25);
+}
+
+.polaroid-nav-btn.next {
+  background: #d6336c;
+  border-color: #d6336c;
+  color: #fff;
+}
+
+.polaroid-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
   </style>
 </head>
 <body class="theme-aviation">
@@ -1223,6 +1261,10 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     SHOW EXPLANATION
   </button>
 <audio id="special-bgm" src="./SONG.mp3" preload="auto" loop></audio>
+  <div class="polaroid-dock" id="polaroid-dock">
+  <button type="button" class="polaroid-nav-btn prev" id="btn-loopy-prev" onclick="prevLoopySlide()">Previous</button>
+  <button type="button" class="polaroid-nav-btn next" id="btn-loopy-next" onclick="nextLoopySlide()">Next</button>
+</div>
   <button class="bgm-fab" id="btn-toggle-bgm" onclick="toggleSpecialBgm()" aria-label="Mute atau putar lagu">🔊</button>
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
@@ -2011,7 +2053,11 @@ function renderLoopySlide() {
   if (prevBtn) prevBtn.disabled = loopySlideIndex === 0;
   if (nextBtn) nextBtn.textContent = loopySlideIndex === loopySlides.length - 1 ? 'Selesai' : 'Next';
 }
-
+const dock = document.getElementById('polaroid-dock');
+  const modal = document.getElementById('modal-loopy');
+  const isOpen = Boolean(modal && modal.classList.contains('active'));
+  if (dock) dock.classList.toggle('visible', isOpen);
+}
 function prevLoopySlide() {
   if (loopySlideIndex > 0) {
     loopySlideIndex -= 1;
@@ -2024,6 +2070,12 @@ function nextLoopySlide() {
     loopySlideIndex += 1;
     renderLoopySlide();
   } else {
+  } else {
+    const dock = document.getElementById('polaroid-dock');
+    if (dock) dock.classList.remove('visible');
+    closeModal('modal-loopy');
+    showScreen('screen-cockpit');
+  }
     closeModal('modal-loopy');
     showScreen('screen-cockpit');
   }
@@ -2037,9 +2089,9 @@ function nextLoopySlide() {
       showScreen('screen-special');
       setBgmFabVisible(true);
       playSpecialBgm();
+      openModal('modal-loopy');
       loopySlideIndex = 0;
       renderLoopySlide();
-      openModal('modal-loopy');
     }
 
     function confirmSpecialGateOk() {

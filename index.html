@@ -692,6 +692,52 @@ body.special-clean-mode .modal-box {
 body:not(.special-clean-mode) #modal-loopy {
   display: none !important;
 }
+  body.special-clean-mode #modal-loopy .modal-box.polaroid-box {
+  transform: rotate(-1.5deg);
+}
+
+.polaroid-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, 90vw);
+}
+
+.polaroid-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.polaroid-nav-btn {
+  padding: 11px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 253, 249, 0.94);
+  color: #4a1c40;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(45, 16, 39, 0.22);
+  transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.polaroid-nav-btn.next {
+  background: #d6336c;
+  border-color: #d6336c;
+  color: #ffffff;
+}
+
+.polaroid-nav-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.polaroid-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}  
   </style>
 </head>
 <body class="theme-aviation">
@@ -1131,11 +1177,18 @@ body:not(.special-clean-mode) #modal-loopy {
 </div>
 
 <div class="modal-overlay" id="modal-loopy">
-  <div class="modal-box polaroid-box">
-    <div class="polaroid-photo">
-      <img src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
+  <div class="polaroid-stage">
+    <div class="modal-box polaroid-box">
+      <div class="polaroid-photo">
+        <img id="loopy-slide-img" src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
+      </div>
+      <div class="polaroid-caption" id="loopy-slide-caption">HAIII BU DOKTER LOOPYYYY</div>
     </div>
-    <div class="polaroid-caption">HAIII BU DOKTER LOOPYYYY</div>
+
+    <div class="polaroid-nav">
+      <button type="button" class="polaroid-nav-btn prev" id="btn-loopy-prev" onclick="prevLoopySlide()">Previous</button>
+      <button type="button" class="polaroid-nav-btn next" id="btn-loopy-next" onclick="nextLoopySlide()">Next</button>
+    </div>
   </div>
 </div>
   <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
@@ -1904,7 +1957,49 @@ body:not(.special-clean-mode) #modal-loopy {
       bgm.muted = isBgmMuted;
       syncBgmIcon();
     }
+const loopySlides = [
+  {
+    src: './G1.gif',
+    caption: 'HAIII BU DOKTER LOOPYYYY'
+  },
+  {
+    src: './G1.gif',
+    caption: 'TERIMA KASIH SUDAH TERBANG BERSAMA CESSNA 172SP'
+  }
+];
 
+let loopySlideIndex = 0;
+
+function renderLoopySlide() {
+  const img = document.getElementById('loopy-slide-img');
+  const caption = document.getElementById('loopy-slide-caption');
+  const prevBtn = document.getElementById('btn-loopy-prev');
+  const nextBtn = document.getElementById('btn-loopy-next');
+  const current = loopySlides[loopySlideIndex];
+  if (!current) return;
+
+  if (img) img.src = current.src;
+  if (caption) caption.textContent = current.caption;
+  if (prevBtn) prevBtn.disabled = loopySlideIndex === 0;
+  if (nextBtn) nextBtn.textContent = loopySlideIndex === loopySlides.length - 1 ? 'Selesai' : 'Next';
+}
+
+function prevLoopySlide() {
+  if (loopySlideIndex > 0) {
+    loopySlideIndex -= 1;
+    renderLoopySlide();
+  }
+}
+
+function nextLoopySlide() {
+  if (loopySlideIndex < loopySlides.length - 1) {
+    loopySlideIndex += 1;
+    renderLoopySlide();
+  } else {
+    closeModal('modal-loopy');
+    showScreen('screen-cockpit');
+  }
+}
     function finishSpecialLoading() {
       specialLoadingTimeouts.forEach(id => clearTimeout(id));
       specialLoadingTimeouts = [];
@@ -1914,6 +2009,8 @@ body:not(.special-clean-mode) #modal-loopy {
       showScreen('screen-special');
       setBgmFabVisible(true);
       playSpecialBgm();
+      loopySlideIndex = 0;
+      renderLoopySlide();
       openModal('modal-loopy');
     }
 

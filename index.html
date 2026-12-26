@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Explore Cessna 172SP 3D & G1000 Cockpit ✈️</title>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -90,7 +90,7 @@
     }
 
     @media (min-width: 769px) {
-      body.modal-open .screen.active .card {
+      body.modal-open:not(.special-clean-mode) .screen.active .card {
         transform: translateX(-205px);
       }
     }
@@ -440,7 +440,6 @@
       margin-bottom: 8px;
     }
 
-    /* Overlay Loading Minimalis: "loading content", progress bar, dan % */
     .loading-overlay {
       display: none;
       position: fixed;
@@ -497,7 +496,7 @@
     }
 
     @media (max-width: 900px), (max-aspect-ratio: 4/5) {
-      .screen {
+      .screen:not(#screen-special) {
         justify-content: flex-start;
         padding: 14px 14px 48vh;
       }
@@ -511,299 +510,192 @@
         margin-bottom: 10px;
       }
 
-      body.modal-open .screen.active .card {
+      body.modal-open:not(.special-clean-mode) .screen.active .card {
         transform: translateY(-20px) scale(0.96);
       }
 
-      .modal-box {
+      .modal-box:not(.polaroid-box) {
         max-height: 44vh;
         padding: 16px 15px;
         border-radius: 20px;
       }
-
-      .modal-icon {
-        font-size: 1.6rem;
-        margin-bottom: 4px;
-      }
-
-      .modal-box h2 {
-        font-size: 1.1rem;
-        margin-bottom: 6px;
-      }
-
-      .modal-box p {
-        font-size: 0.84rem;
-        line-height: 1.48;
-        margin-bottom: 12px;
-      }
     }
-    /* Tema gelap untuk seluruh popup explanation box di Cockpit Tour */
-body.theme-cockpit #modal-cockpit-info .modal-box,
-body.theme-cockpit #modal-confirm .modal-box,
-body.theme-cockpit #modal-end .modal-box {
-  background: rgba(15, 23, 42, 0.98);
-  color: #f8fafc;
-  border: 2px solid #334155;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-}
 
-body.theme-cockpit #modal-cockpit-info .modal-box h2,
-body.theme-cockpit #modal-confirm .modal-box h2,
-body.theme-cockpit #modal-end .modal-box h2 {
-  color: #f8fafc;
-}
+    body.theme-cockpit #modal-cockpit-info .modal-box,
+    body.theme-cockpit #modal-confirm .modal-box,
+    body.theme-cockpit #modal-end .modal-box {
+      background: rgba(15, 23, 42, 0.98);
+      color: #f8fafc;
+      border: 2px solid #334155;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
 
-body.theme-cockpit #modal-cockpit-info .modal-box p,
-body.theme-cockpit #modal-confirm .modal-box p,
-body.theme-cockpit #modal-end .modal-box p {
-  color: #cbd5e1;
-}
+    body.theme-cockpit #modal-cockpit-info .modal-box h2,
+    body.theme-cockpit #modal-confirm .modal-box h2,
+    body.theme-cockpit #modal-end .modal-box h2 {
+      color: #f8fafc;
+    }
 
-body.theme-cockpit #modal-cockpit-info .step-tag {
-  background: rgba(56, 189, 248, 0.18);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-}
+    body.theme-cockpit #modal-cockpit-info .modal-box p,
+    body.theme-cockpit #modal-confirm .modal-box p,
+    body.theme-cockpit #modal-end .modal-box p {
+      color: #cbd5e1;
+    }
 
-body.theme-cockpit #modal-cockpit-info .location-pill {
-  background: rgba(251, 191, 36, 0.16);
-  color: #fde68a;
-  border: 1px solid rgba(251, 191, 36, 0.5);
-}
+    body.theme-cockpit #modal-cockpit-info .step-tag {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
-body.theme-cockpit #modal-cockpit-info .btn-hide-exp {
-  background: #1e293b;
-  color: #e2e8f0;
-  border-color: #475569;
-}
+    body.theme-cockpit #modal-cockpit-info .location-pill {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
 
-body.theme-cockpit #modal-cockpit-info .btn-gray,
-body.theme-cockpit #modal-confirm .btn-gray,
-body.theme-cockpit #modal-end .btn-gray {
-  background: #334155;
-  color: #f8fafc;
-}
+    body.theme-cockpit #modal-cockpit-info .btn-hide-exp {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    body.theme-cockpit #modal-cockpit-info .btn-gray,
+    body.theme-cockpit #modal-confirm .btn-gray,
+    body.theme-cockpit #modal-end .btn-gray {
+      background: #334155;
+      color: #f8fafc;
+    }
+
     .bgm-fab {
-  display: none;
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  background: rgba(15, 23, 42, 0.85);
-  color: #ffffff;
-  font-size: 1.35rem;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.3);
-  cursor: pointer;
-  z-index: 260;
-  backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, background 0.2s ease;
-}
-.bgm-fab.visible { display: inline-flex; }
-.bgm-fab:active { transform: scale(0.94); }
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 1.35rem;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+      z-index: 260;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .bgm-fab.visible { display: inline-flex; }
+    .bgm-fab:active { transform: scale(0.94); }
 
-body.special-clean-mode #screen-special .card { display: none; }
-body.special-clean-mode .modal-overlay {
-  align-items: center;
-  justify-content: center;
-  background: rgba(74, 28, 64, 0.22);
-  pointer-events: auto;
-}
-body.special-clean-mode .modal-box {
-  max-width: 390px;
-  max-height: 85vh;
-  margin: 0 auto;
-}
-.gate-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
-}
-.loopy-gif-slot {
-  width: 100%;
-  min-height: 150px;
-  border-radius: 16px;
-  border: 2px dashed #ff9ebb;
-  background: #fff0f5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #b5174b;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 14px;
-  overflow: hidden;
-}
-.loopy-gif-slot img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-   body.special-clean-mode #modal-loopy .modal-box.polaroid-box {
-  background: #fffdf9;
-  color: #2b2128;
-  width: min(360px, 90vw);
-  max-width: 360px;
-  padding: 16px 16px 34px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 24px 54px rgba(45, 16, 39, 0.36);
-  transform: rotate(-1.5deg);
-  text-align: center;
-}
+    body.special-clean-mode #screen-special .card { display: none; }
+    body.special-clean-mode .modal-overlay.active {
+      align-items: center;
+      justify-content: center;
+      background: rgba(74, 28, 64, 0.22);
+      pointer-events: auto;
+    }
 
-.polaroid-photo {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  background: #fff0f5;
-  border-radius: 3px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #f3dce5;
-}
+    .gate-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
 
-.polaroid-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+    body:not(.special-clean-mode) #modal-loopy {
+      display: none !important;
+    }
 
-.polaroid-caption {
-  margin-top: 20px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: #b5174b;
-  line-height: 1.35;
-} 
-  .modal-overlay:not(.active) {
-  display: none !important;
-}
+    .polaroid-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: min(360px, 90vw);
+      position: relative;
+      z-index: 2;
+    }
 
-body:not(.special-clean-mode) #modal-loopy {
-  display: none !important;
-}
-  body.special-clean-mode #modal-loopy .modal-box.polaroid-box {
-  transform: rotate(-1.5deg);
-}
+    #modal-loopy .modal-box.polaroid-box {
+      background: #fffdf9;
+      color: #2b2128;
+      width: 100%;
+      max-width: 360px;
+      max-height: none;
+      padding: 16px 16px 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 54px rgba(45, 16, 39, 0.36);
+      transform: rotate(-1.5deg);
+      text-align: center;
+    }
 
-.polaroid-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(360px, 90vw);
-}
+    .polaroid-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #fff0f5;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #f3dce5;
+    }
 
-.polaroid-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-}
+    .polaroid-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.2s ease;
+    }
 
-.polaroid-nav-btn {
-  padding: 11px 14px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 253, 249, 0.94);
-  color: #4a1c40;
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(45, 16, 39, 0.22);
-  transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
-}
+    .polaroid-caption {
+      margin-top: 18px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #b5174b;
+      line-height: 1.35;
+    }
 
-.polaroid-nav-btn.next {
-  background: #d6336c;
-  border-color: #d6336c;
-  color: #ffffff;
-}
+    .polaroid-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
 
-.polaroid-nav-btn:active:not(:disabled) {
-  transform: scale(0.96);
-}
+    .polaroid-nav-btn {
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 253, 249, 0.96);
+      color: #4a1c40;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(45, 16, 39, 0.24);
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
 
-.polaroid-nav-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}  
-  body.special-clean-mode #modal-loopy.active {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-}
+    .polaroid-nav-btn.next {
+      background: #d6336c;
+      border-color: #d6336c;
+      color: #ffffff;
+    }
 
-body.special-clean-mode #modal-loopy .polaroid-stage {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(360px, 90vw);
-  position: relative;
-  z-index: 2;
-}
+    .polaroid-nav-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
 
-body.special-clean-mode #modal-loopy .polaroid-nav {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-}
-
-body.special-clean-mode #modal-loopy .polaroid-nav-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-}
-  .polaroid-dock {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 99999;
-  display: none;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: min(360px, 90vw);
-}
-
-.polaroid-dock.visible {
-  display: grid;
-}
-
-.polaroid-nav-btn {
-  padding: 12px 16px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 253, 249, 0.96);
-  color: #4a1c40;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(45, 16, 39, 0.25);
-}
-
-.polaroid-nav-btn.next {
-  background: #d6336c;
-  border-color: #d6336c;
-  color: #fff;
-}
-
-.polaroid-nav-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+    .polaroid-nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body class="theme-aviation">
@@ -849,7 +741,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     </div>
   </section>
 
-  <!-- HALAMAN 2B: AILERON (SUB-SECTION WINGS) -->
+  <!-- HALAMAN 2B: AILERON -->
   <section class="screen" id="screen-aileron">
     <div class="card">
       <span class="badge">Part 1B • Primary Control • Aileron</span>
@@ -896,7 +788,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     </div>
   </section>
 
-  <!-- HALAMAN 4B: ELEVATOR (SUB-SECTION EMPENNAGE) -->
+  <!-- HALAMAN 4B: ELEVATOR -->
   <section class="screen" id="screen-elevator">
     <div class="card">
       <span class="badge">Part 3B • Primary Control • Elevator</span>
@@ -917,7 +809,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     </div>
   </section>
 
-  <!-- HALAMAN 4C: RUDDER (SUB-SECTION EMPENNAGE) -->
+  <!-- HALAMAN 4C: RUDDER -->
   <section class="screen" id="screen-rudder">
     <div class="card">
       <span class="badge">Part 3C • Primary Control • Rudder</span>
@@ -990,7 +882,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     </div>
   </section>
 
-  <!-- HALAMAN 9: COCKPIT 3D INTERAKTIF (GARMIN G1000) -->
+  <!-- HALAMAN 9: COCKPIT 3D INTERAKTIF -->
   <section class="screen" id="screen-cockpit">
     <div class="card card-cockpit">
       <span class="badge badge-dark">Part 8 • 3D Cockpit Tour (Garmin G1000)</span>
@@ -1211,61 +1103,53 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     </div>
   </div>
 
- <div class="modal-overlay active" id="modal-loopy">
-  <div class="modal-box polaroid-box">
-    <div class="polaroid-photo">
-      <img src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
-    </div>
-    <div class="polaroid-caption">HAIII BU DOKTER LOOPYYYY</div>
-  </div>
-</div>
-<div class="modal-overlay" id="modal-special-gate">
-  <div class="modal-box special-box">
-    <div class="modal-icon">✨</div>
-    <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:6px;">
-      Klik "OK" untuk lanjut atau "QUIT" untuk mengakhiri sekarang
-    </p>
-    <div class="gate-actions">
-      <button class="btn btn-pink" onclick="confirmSpecialGateOk()">OK</button>
-      <button class="btn btn-gray" onclick="confirmSpecialGateQuit()">QUIT</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modal-special-quit">
-  <div class="modal-box special-box">
-    <div class="modal-icon">👋💖</div>
-    <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:14px;">
-      Terimakasih telah explore sampai disini, sampai bertemu nanti yaa, byebyee!!
-    </p>
-    <button class="btn btn-gray" onclick="location.reload()">Ulangi dari Awal</button>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modal-loopy">
-  <div class="polaroid-stage">
-    <div class="modal-box polaroid-box">
-      <div class="polaroid-photo">
-        <img id="loopy-slide-img" src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
+  <div class="modal-overlay" id="modal-special-gate">
+    <div class="modal-box special-box">
+      <div class="modal-icon">✨</div>
+      <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:6px;">
+        Klik "OK" untuk lanjut atau "QUIT" untuk mengakhiri sekarang
+      </p>
+      <div class="gate-actions">
+        <button class="btn btn-pink" onclick="confirmSpecialGateOk()">OK</button>
+        <button class="btn btn-gray" onclick="confirmSpecialGateQuit()">QUIT</button>
       </div>
-      <div class="polaroid-caption" id="loopy-slide-caption">HAIII BU DOKTER LOOPYYYY</div>
-    </div>
-
-    <div class="polaroid-nav">
-      <button type="button" class="polaroid-nav-btn prev" id="btn-loopy-prev" onclick="prevLoopySlide()">Previous</button>
-      <button type="button" class="polaroid-nav-btn next" id="btn-loopy-next" onclick="nextLoopySlide()">Next</button>
     </div>
   </div>
-</div>
+
+  <div class="modal-overlay" id="modal-special-quit">
+    <div class="modal-box special-box">
+      <div class="modal-icon">👋💖</div>
+      <p class="center-text" style="font-size:1rem;font-weight:700;color:#4a1c40;margin-bottom:14px;">
+        Terimakasih telah explore sampai disini, sampai bertemu nanti yaa, byebyee!!
+      </p>
+      <button class="btn btn-gray" onclick="location.reload()">Ulangi dari Awal</button>
+    </div>
+  </div>
+
+  <!-- MODAL POLAROID TUNGGAL + NAVIGASI -->
+  <div class="modal-overlay" id="modal-loopy">
+    <div class="polaroid-stage">
+      <div class="modal-box polaroid-box">
+        <div class="polaroid-photo">
+          <img id="loopy-slide-img" src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
+        </div>
+        <div class="polaroid-caption" id="loopy-slide-caption">HAIII BU DOKTER LOOPYYYY</div>
+      </div>
+
+      <div class="polaroid-nav">
+        <button type="button" class="polaroid-nav-btn prev" id="btn-loopy-prev" onclick="prevLoopySlide()">Previous</button>
+        <button type="button" class="polaroid-nav-btn next" id="btn-loopy-next" onclick="nextLoopySlide()">Next</button>
+      </div>
+    </div>
+  </div>
+
   <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
     SHOW EXPLANATION
   </button>
-<audio id="special-bgm" src="./SONG.mp3" preload="auto" loop></audio>
-  <div class="polaroid-dock" id="polaroid-dock">
-  <button type="button" class="polaroid-nav-btn prev" id="btn-loopy-prev" onclick="prevLoopySlide()">Previous</button>
-  <button type="button" class="polaroid-nav-btn next" id="btn-loopy-next" onclick="nextLoopySlide()">Next</button>
-</div>
+
+  <audio id="special-bgm" src="./SONG.mp3" preload="auto" loop></audio>
   <button class="bgm-fab" id="btn-toggle-bgm" onclick="toggleSpecialBgm()" aria-label="Mute atau putar lagu">🔊</button>
+
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
@@ -1345,7 +1229,6 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       strutR.position.z = -1.75; strutR.rotation.x = -0.48;
       wingGroup.add(strutL, strutR);
 
-      // Pivot Aileron Kiri (+Z) dan Kanan (-Z) di trailing edge luar sayap
       const aileronLeftPivot = new THREE.Group();
       aileronLeftPivot.position.set(0.15, 0.78, 3.35);
       const aileronLeftMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 2.2), surfaceMat);
@@ -1370,7 +1253,6 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       hStab.position.set(-2.38, 0.16, 0);
       empennageGroup.add(vStab, vTip, hStab);
 
-      // Pivot Elevator (horizontal stabilizer trailing edge)
       const elevatorPivot = new THREE.Group();
       elevatorPivot.position.set(-2.64, 0.16, 0);
       const elevatorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.08, 2.95), surfaceMat);
@@ -1378,7 +1260,6 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       elevatorPivot.add(elevatorMesh);
       empennageGroup.add(elevatorPivot);
 
-      // Pivot Rudder (vertical stabilizer trailing edge)
       const rudderPivot = new THREE.Group();
       rudderPivot.position.set(-2.72, 0.74, 0);
       const rudderMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.28, 0.11), surfaceMat);
@@ -1407,9 +1288,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       propGroup.add(spinner, blade);
       root.add(propGroup);
 
-      // === GARIS AXIS MERAH (Longitudinal, Lateral, Vertical) ===
       const axisMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-
       const longAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 9.0, 12).rotateZ(Math.PI / 2), axisMat);
       longAxis.position.set(0.3, 0.15, 0);
       longAxis.visible = false;
@@ -1470,7 +1349,6 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       model.axes.vertAxis.visible = (stage === 'rudder');
     }
 
-    // === 1 SHARED WEBGL RENDERER UNTUK SEMUA LAYAR EKSTERIOR (AMAN DI HP) ===
     const exteriorCanvas = document.createElement('canvas');
     exteriorCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
     const extRenderer = new THREE.WebGLRenderer({ canvas: exteriorCanvas, antialias: true, alpha: true });
@@ -1537,7 +1415,6 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
     window.addEventListener('screenchange', attachExteriorToActiveScreen);
     attachExteriorToActiveScreen();
 
-    // === 3D COCKPIT CESSNA 172S GARMIN G1000 ===
     const cpHost = document.getElementById('cockpit-3d-host');
     const cpScene = new THREE.Scene();
     const cpCamera = new THREE.PerspectiveCamera(58, (cpHost.clientWidth || 500) / 315, 0.1, 100);
@@ -1744,33 +1621,33 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
           if (activeStage === 'aileron') {
             if (activeManeuver.mode === 'roll-left') {
               targetRoll = -0.72 * pulse;
-              aileronLDef =  0.65 * pulse; // left aileron UP
-              aileronRDef = -0.65 * pulse; // right aileron DOWN
+              aileronLDef =  0.65 * pulse;
+              aileronRDef = -0.65 * pulse;
             }
             if (activeManeuver.mode === 'roll-right') {
               targetRoll =  0.72 * pulse;
-              aileronLDef = -0.65 * pulse; // left aileron DOWN
-              aileronRDef =  0.65 * pulse; // right aileron UP
+              aileronLDef = -0.65 * pulse;
+              aileronRDef =  0.65 * pulse;
             }
           }
           if (activeStage === 'elevator') {
             if (activeManeuver.mode === 'pitch-up') {
               targetPitch =  0.42 * pulse;
-              elevatorDef = -0.65 * pulse; // elevator UP (pitch up)
+              elevatorDef = -0.65 * pulse;
             }
             if (activeManeuver.mode === 'pitch-down') {
               targetPitch = -0.42 * pulse;
-              elevatorDef =  0.65 * pulse; // elevator DOWN (pitch down)
+              elevatorDef =  0.65 * pulse;
             }
           }
           if (activeStage === 'rudder') {
             if (activeManeuver.mode === 'yaw-left') {
               targetYaw = rotY + 0.55 * pulse;
-              rudderDef = -0.65 * pulse; // rudder deflects LEFT
+              rudderDef = -0.65 * pulse;
             }
             if (activeManeuver.mode === 'yaw-right') {
               targetYaw = rotY - 0.55 * pulse;
-              rudderDef =  0.65 * pulse; // rudder deflects RIGHT
+              rudderDef =  0.65 * pulse;
             }
           }
         }
@@ -1907,6 +1784,8 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       updateShowExplanationFab();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      document.body.classList.toggle('special-clean-mode', id === 'screen-special');
+      setBgmFabVisible(id === 'screen-special');
       window.scrollTo(0, 0);
       window.dispatchEvent(new Event('screenchange'));
       window.dispatchEvent(new Event('resize'));
@@ -1916,12 +1795,16 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       hiddenExplanationModalId = null;
       document.body.classList.remove('modal-hidden-for-3d');
       updateShowExplanationFab();
-      document.getElementById(id).classList.add('active');
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('active');
       document.body.classList.add('modal-open');
+      if (id === 'modal-loopy') renderLoopySlide();
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
       if (hiddenExplanationModalId === id) hiddenExplanationModalId = null;
       updateShowExplanationFab();
       if (!document.querySelector('.modal-overlay.active')) document.body.classList.remove('modal-open');
@@ -1940,7 +1823,7 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
 
     function goToCockpit() {
       closeModal('modal-propeller');
-      document.body.classList.remove('theme-aviation');
+      document.body.classList.remove('theme-aviation', 'special-clean-mode');
       document.body.classList.add('theme-cockpit');
       showScreen('screen-cockpit');
       setTimeout(() => window.selectCockpit('intro'), 350);
@@ -2027,59 +1910,57 @@ body.special-clean-mode #modal-loopy .polaroid-nav-btn {
       bgm.muted = isBgmMuted;
       syncBgmIcon();
     }
-const loopySlides = [
-  {
-    src: './G1.gif',
-    caption: 'HAIII BU DOKTER LOOPYYYY'
-  },
-  {
-    src: './G1.gif',
-    caption: 'TERIMA KASIH SUDAH TERBANG BERSAMA CESSNA 172SP'
-  }
-];
 
-let loopySlideIndex = 0;
+    const loopySlides = [
+      {
+        src: './G1.gif',
+        caption: 'HAIII BU DOKTER LOOPYYYY'
+      },
+      {
+        src: './G1.gif',
+        caption: 'TERIMA KASIH SUDAH TERBANG BERSAMA CESSNA 172SP'
+      }
+    ];
 
-function renderLoopySlide() {
-  const img = document.getElementById('loopy-slide-img');
-  const caption = document.getElementById('loopy-slide-caption');
-  const prevBtn = document.getElementById('btn-loopy-prev');
-  const nextBtn = document.getElementById('btn-loopy-next');
-  const current = loopySlides[loopySlideIndex];
-  if (!current) return;
+    let loopySlideIndex = 0;
 
-  if (img) img.src = current.src;
-  if (caption) caption.textContent = current.caption;
-  if (prevBtn) prevBtn.disabled = loopySlideIndex === 0;
-  if (nextBtn) nextBtn.textContent = loopySlideIndex === loopySlides.length - 1 ? 'Selesai' : 'Next';
-}
-const dock = document.getElementById('polaroid-dock');
-  const modal = document.getElementById('modal-loopy');
-  const isOpen = Boolean(modal && modal.classList.contains('active'));
-  if (dock) dock.classList.toggle('visible', isOpen);
-}
-function prevLoopySlide() {
-  if (loopySlideIndex > 0) {
-    loopySlideIndex -= 1;
-    renderLoopySlide();
-  }
-}
+    function renderLoopySlide() {
+      const img = document.getElementById('loopy-slide-img');
+      const caption = document.getElementById('loopy-slide-caption');
+      const prevBtn = document.getElementById('btn-loopy-prev');
+      const nextBtn = document.getElementById('btn-loopy-next');
+      const current = loopySlides[loopySlideIndex];
+      if (!current) return;
 
-function nextLoopySlide() {
-  if (loopySlideIndex < loopySlides.length - 1) {
-    loopySlideIndex += 1;
-    renderLoopySlide();
-  } else {
-  } else {
-    const dock = document.getElementById('polaroid-dock');
-    if (dock) dock.classList.remove('visible');
-    closeModal('modal-loopy');
-    showScreen('screen-cockpit');
-  }
-    closeModal('modal-loopy');
-    showScreen('screen-cockpit');
-  }
-}
+      if (img && img.getAttribute('src') !== current.src) {
+        img.style.opacity = '0.35';
+        img.onload = () => { img.style.opacity = '1'; };
+        img.src = current.src;
+      }
+      if (caption) caption.textContent = current.caption;
+      if (prevBtn) prevBtn.disabled = loopySlideIndex === 0;
+      if (nextBtn) {
+        nextBtn.textContent = loopySlideIndex === loopySlides.length - 1 ? 'Selesai' : 'Next';
+      }
+    }
+
+    function prevLoopySlide() {
+      if (loopySlideIndex > 0) {
+        loopySlideIndex -= 1;
+        renderLoopySlide();
+      }
+    }
+
+    function nextLoopySlide() {
+      if (loopySlideIndex < loopySlides.length - 1) {
+        loopySlideIndex += 1;
+        renderLoopySlide();
+      } else {
+        closeModal('modal-loopy');
+        openModal('modal-special-gate');
+      }
+    }
+
     function finishSpecialLoading() {
       specialLoadingTimeouts.forEach(id => clearTimeout(id));
       specialLoadingTimeouts = [];
@@ -2089,24 +1970,19 @@ function nextLoopySlide() {
       showScreen('screen-special');
       setBgmFabVisible(true);
       playSpecialBgm();
-      openModal('modal-loopy');
       loopySlideIndex = 0;
-      renderLoopySlide();
+      openModal('modal-loopy');
     }
 
     function confirmSpecialGateOk() {
       closeModal('modal-special-gate');
+      loopySlideIndex = 0;
       openModal('modal-loopy');
     }
 
     function confirmSpecialGateQuit() {
       closeModal('modal-special-gate');
       openModal('modal-special-quit');
-    }
-
-    function closeSpecialFlow() {
-      closeModal('modal-loopy');
-      openModal('modal-special-gate');
     }
   </script>
 </body>

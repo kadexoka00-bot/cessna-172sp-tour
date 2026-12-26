@@ -685,6 +685,13 @@ body.special-clean-mode .modal-box {
   color: #b5174b;
   line-height: 1.35;
 } 
+  .modal-overlay:not(.active) {
+  display: none !important;
+}
+
+body:not(.special-clean-mode) #modal-loopy {
+  display: none !important;
+}
   </style>
 </head>
 <body class="theme-aviation">
@@ -1124,13 +1131,11 @@ body.special-clean-mode .modal-box {
 </div>
 
 <div class="modal-overlay" id="modal-loopy">
-  <div class="modal-box special-box">
-    <div class="modal-icon">💖🩺</div>
-    <h2>HAIII BU DOKTER LOOPYYY</h2>
-    <div class="loopy-gif-slot" id="loopy-gif-slot">
-      <span>Slot animasi GIF (akan kita pasang di tahap berikutnya)</span>
+  <div class="modal-box polaroid-box">
+    <div class="polaroid-photo">
+      <img src="./G1.gif" alt="Gift animation for Bu Dokter Loopy">
     </div>
-    <button class="btn btn-pink" onclick="closeSpecialFlow()">Tutup</button>
+    <div class="polaroid-caption">HAIII BU DOKTER LOOPYYYY</div>
   </div>
 </div>
   <button class="show-exp-fab" id="btn-show-explanation" onclick="showExplanation()">
@@ -1909,7 +1914,7 @@ body.special-clean-mode .modal-box {
       showScreen('screen-special');
       setBgmFabVisible(true);
       playSpecialBgm();
-      openModal('modal-special-gate');
+      openModal('modal-loopy');
     }
 
     function confirmSpecialGateOk() {

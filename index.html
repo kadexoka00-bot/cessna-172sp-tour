@@ -738,6 +738,34 @@ body:not(.special-clean-mode) #modal-loopy {
   opacity: 0.45;
   cursor: not-allowed;
 }  
+  body.special-clean-mode #modal-loopy.active {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+body.special-clean-mode #modal-loopy .polaroid-stage {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, 90vw);
+  position: relative;
+  z-index: 2;
+}
+
+body.special-clean-mode #modal-loopy .polaroid-nav {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+body.special-clean-mode #modal-loopy .polaroid-nav-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
   </style>
 </head>
 <body class="theme-aviation">
